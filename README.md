@@ -1,7 +1,8 @@
 # 胡天宇的小站
 
-一个纯静态的个人站：左侧栏 + 文章流 + 分类 / 标签 / 归档，外加一个真的在训练的
-MLP 交互观测台，和一个把 AI 文风拆成证据的鉴伪台。版式参考
+一个纯静态的个人站：左侧栏 + 文章流 + 分类 / 标签 / 归档，外加三次课程作业——
+个人网站（AI Agent 使用小结）、从瞎猜开始（MLP 可视化）、墨证（AI 鉴伪）。
+版式参考
 [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) 的骨架
 （[liuzr-523.github.io](https://liuzr-523.github.io) 用的就是它），配色换成观测台
 那套纸白、墨黑、朱红与青。
@@ -12,8 +13,8 @@ MLP 交互观测台，和一个把 AI 文风拆成证据的鉴伪台。版式参
 
 ```text
 site/
-├── index.html              首页（文章列表）
-├── projects.html           作品（观测台 + 鉴伪台 + 这个小站）
+├── index.html              首页（三次作业 + 文章列表）
+├── projects.html           作业（个人网站 + MLP 可视化 + AI 鉴伪台）
 ├── categories.html         分类
 ├── tags.html               标签
 ├── archives.html           归档
@@ -40,8 +41,8 @@ site/
 │   ├── data/posts.js       搜索索引（构建时生成）
 │   └── img/                头像、favicon、文章配图、鉴伪台封面
 ├── content/                源文件：页面对应的 HTML 片段
+│   ├── assignments.html    首页顶部的三次作业入口
 │   ├── lab-forensic.html   鉴伪台正文（构建时套上站点的壳）
-│   ├── lab-teaser.html     首页顶部的鉴伪台入口
 │   └── posts/*.html        每篇文章 = 一段 meta + 正文
 ├── tools/build.py          构建脚本（只用 Python 标准库）
 └── README.md

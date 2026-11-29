@@ -1167,7 +1167,7 @@
   }
 
   async function boot() {
-    drawSeal($('#inkHeroSeal'), 'INKPRINT-LAB-02-2026', 360);
+    drawSeal($('#inkHeroSeal'), 'INKPRINT-TASK-03-2026', 360);
     drawSeal($('#inkEmptySeal'), 'INKPRINT-EMPTY', 300);
     drawGauge(0);
     loadLedger();
@@ -1196,7 +1196,7 @@
     state.adv.after = state.adv.before;
     renderAdv();
 
-    heroHash = await Ink.sha256Hex('INKPRINT|LAB-02|墨证|2026');
+    heroHash = await Ink.sha256Hex('INKPRINT|TASK-03|墨证|2026');
     drawSeal($('#inkHeroSeal'), heroHash, 360);
 
     parseCase();

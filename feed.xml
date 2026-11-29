@@ -3,9 +3,9 @@
 <channel>
   <title>胡天宇的小站</title>
   <link>https://hulaoyu.github.io/</link>
-  <description>胡天宇的个人站：交互式解释器、前端，和一些没被裁掉的中间过程。</description>
+  <description>胡天宇的个人站：三次课程作业（个人网站、MLP 可视化、AI 鉴伪），和一些没被裁掉的中间过程。</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sun, 29 Nov 2026 12:51:23 +0000</lastBuildDate>
+  <lastBuildDate>Sun, 29 Nov 2026 13:07:46 +0000</lastBuildDate>
   <atom:link href="https://hulaoyu.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
     <title>把「像不像 AI 写的」拆成证据：墨证鉴伪台</title>

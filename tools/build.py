@@ -31,7 +31,7 @@ SITE = {
     "name": "胡天宇的小站",
     "tagline": "把不好解释的东西，拆成能动手的部分。",
     "tagline_html": "把不好解释的东西，<br>拆成能动手的部分。",
-    "desc": "胡天宇的个人站：交互式解释器、前端，和一些没被裁掉的中间过程。",
+    "desc": "胡天宇的个人站：三次课程作业（个人网站、MLP 可视化、AI 鉴伪），和一些没被裁掉的中间过程。",
     "author": "胡天宇",
     "github": "https://github.com/hulaoyu",
     "url": "https://hulaoyu.github.io",
@@ -40,7 +40,7 @@ SITE = {
 
 NAV = [
     ("index.html", "首页", "home"),
-    ("projects.html", "作品", "grid"),
+    ("projects.html", "作业", "grid"),
     ("lab/forensic/index.html", "鉴伪", "scan"),
     ("categories.html", "分类", "folder"),
     ("tags.html", "标签", "hash"),
@@ -394,15 +394,19 @@ def post_item(p, rel, heading="h2"):
 # 页面
 # --------------------------------------------------------------------------- #
 def build_index():
-    teaser = (CONTENT / "lab-teaser.html").read_text(encoding="utf-8").strip()
+    teaser = (CONTENT / "assignments.html").read_text(encoding="utf-8").strip()
     body = f"""<div class="page-head">
-  <p class="eyebrow">POSTS · {SITE['year']}</p>
+  <p class="eyebrow">COURSEWORK / NOTES · {SITE['year']}</p>
   <h1>{esc(SITE['name'])}</h1>
-  <p class="lede">{esc(SITE['desc'])}</p>
+  <p class="lede">胡天宇的个人站：三次课程作业、交互式解释器，和一些没被裁掉的中间过程。</p>
 </div>
 
 {teaser}
 
+<div class="post-list-head">
+  <span>笔记 / NOTES</span>
+  <a href="archives.html">全部文章 <span aria-hidden="true">→</span></a>
+</div>
 <div class="post-list">
   {chr(10).join(post_item(p, '') for p in POSTS)}
 </div>"""
@@ -607,12 +611,12 @@ def build_lab():
     body = raw.replace("%rel%", rel)
     head = f'<link rel="stylesheet" href="{rel}assets/css/lab.css">'
     out = page(
-        "墨证 · AI 鉴伪台",
-        "墨证：把「像不像 AI 写的」拆成 12 维可复核证据。纯前端训练逻辑回归，带逐维贡献、内容指纹与本机证据链。",
+        "第三次作业 · 墨证 · AI 鉴伪台",
+        "第三次作业（AI 鉴伪）：把「像不像 AI 写的」拆成 12 维可复核证据。纯前端训练逻辑回归，带逐维贡献、内容指纹与本机证据链。",
         body,
         rel=rel,
         active="鉴伪",
-        crumb=[("作品", f"{rel}projects.html"), ("墨证 · 鉴伪台", None)],
+        crumb=[("作业", f"{rel}projects.html"), ("第三次作业 · 墨证", None)],
         path="lab/forensic/index.html",
         head_extra=head,
     )
@@ -709,7 +713,7 @@ def main():
     build_categories()
     build_tags()
     build_archives()
-    build_simple("projects.html", "作品", "三件作品：一台会学习的机器、一个 AI 鉴伪台，和一个由对话搭起来的站。", "作品", "projects.html")
+    build_simple("projects.html", "作业", "三次课程作业：个人网站（AI Agent 使用小结）、从瞎猜开始（MLP 可视化）、墨证 AI 鉴伪台。", "作业", "projects.html")
     build_lab()
     build_simple("about.html", "关于", "关于胡天宇：交互式解释器、前端，和这个站为什么长这样。", "关于", "about.html")
     build_404()

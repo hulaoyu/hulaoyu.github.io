@@ -1,12 +1,28 @@
 <div class="page-head">
-  <p class="eyebrow">作品 · 三件</p>
-  <h1>做过的东西</h1>
-  <p class="lede">一台会学习的机器，一个把文风拆成证据的鉴伪台，还有你正在读的这个站。都还在长，后面会再加。</p>
+  <p class="eyebrow">作业 · 三次</p>
+  <h1>三次作业</h1>
+  <p class="lede">按顺序放在这里：先让 AI Agent 把站搭起来，再把 MLP 的训练过程摊开，最后做一台能复核证据的 AI 鉴伪台。</p>
 </div>
+
+<article class="project no-shot">
+  <div>
+    <p class="project-no">第一次作业 / 作业一 · AI Agent 使用小结</p>
+    <h2>个人网站</h2>
+    <p class="desc">这个站本身就是第一次作业：从一句需求开始，和 Codex 一起把首页、文章流、深浅色和发布流程搭起来。版式参考了 Chirpy 的骨架，皮肤是在观测台的纸墨配色上重新做的。</p>
+    <p class="desc">小结写在建站笔记里：哪些地方一次就对了，哪些地方必须自己重写；Agent 能省掉什么，又会在哪里留下“看起来能上线”的坑。整站零构建、零第三方依赖，所有页面都能离线打开。</p>
+    <p class="facts">
+      <span><b>角色</b> 独立完成</span>
+      <span><b>时间</b> 2026</span>
+      <span><b>方式</b> 与 Codex 对话</span>
+      <span><b>发布</b> GitHub Pages</span>
+    </p>
+    <a class="btn" href="posts/codex-built-this.html">读 AI Agent 使用小结 <span aria-hidden="true">→</span></a>
+  </div>
+</article>
 
 <article class="project">
   <div>
-    <p class="project-no">项目 01 / 交互式解释器</p>
+    <p class="project-no">第二次作业 / 任务二 · MLP 可视化</p>
     <h2>从瞎猜开始</h2>
     <p class="desc">一台 2–6–1 的小网络，在两块月牙之间学一条会拐弯的边界。参数从随机数开始，每一轮都真的做前向、算损失、反传、更新。</p>
     <p class="desc">页面把网络剖面、概率场、单样本的账和 25 个参数摊在同一张桌上。点一个样本，能看到它这一轮被分到多少责任；拖时间轴，能看到边界以前的样子。</p>
@@ -25,7 +41,7 @@
 
 <article class="project">
   <div>
-    <p class="project-no">项目 02 / AI 应用</p>
+    <p class="project-no">第三次作业 / 任务三 · AI 鉴伪</p>
     <h2>墨证 · AI 鉴伪台</h2>
     <p class="desc">把「像不像 AI 写的」拆成 12 个可解释的文风特征：句长、路标词、套话、口语颗粒、具体性、重复率……再用 24 段标注样本，在浏览器里现训一个逻辑回归。</p>
     <p class="desc">分数只是入口。往下有逐维贡献、被点名的词、八轴剖面、对抗改写，以及一枚绑定「文本 + 权重」的内容指纹。每次取证还会在本机写一条哈希链，改过任何一条都能查出来。</p>
@@ -40,19 +56,4 @@
   <a class="shot" href="lab/forensic/index.html" aria-label="打开墨证 AI 鉴伪台">
     <img src="assets/img/forensic-cover.svg" alt="墨证鉴伪台：指纹图案、人写与模型证据条、训练与指纹标签" width="800" height="500" loading="lazy">
   </a>
-</article>
-
-<article class="project no-shot">
-  <div>
-    <p class="project-no">项目 03 / 个人站</p>
-    <h2>这个小站</h2>
-    <p class="desc">先是一页长滚动的作品集，后来改成现在这个带笔记的站：左侧栏、文章列表、分类、标签、归档，外加一个能搜索的入口。结构参考了 Chirpy，皮肤是在观测台的纸墨配色上重新做的。</p>
-    <p class="desc">整站零构建、零第三方依赖，所有页面都能离线打开；写文章的流程是“改一个 HTML 片段，跑一次脚本”。</p>
-    <p class="facts">
-      <span><b>时间</b> 2026</span>
-      <span><b>技术</b> HTML · CSS · 原生 JS · Python 标准库</span>
-      <span><b>发布</b> GitHub Pages</span>
-    </p>
-    <a class="btn" href="posts/codex-built-this.html">读建站笔记 <span aria-hidden="true">→</span></a>
-  </div>
 </article>

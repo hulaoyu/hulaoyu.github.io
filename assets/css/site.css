@@ -313,6 +313,23 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 }
 
 /* ---------- 6. post list ---------- */
+.post-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0 0 1rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+.post-list-head a { color: var(--accent); }
+.post-list-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 .post-list { max-width: 44rem; }
 .post-item {
   padding: 1.9rem 0 1.75rem;
@@ -919,6 +936,101 @@ body.nav-open .backdrop { opacity: 1; visibility: visible; }
   color: var(--accent);
 }
 
+/* ---------- 14c. coursework overview ---------- */
+.assignments { margin: 0 0 2.8rem; }
+
+.assignments-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 2rem;
+  align-items: end;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ink);
+}
+.assignments-head h2 {
+  margin-top: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.assignments-head > p {
+  font-size: 0.78rem;
+  line-height: 1.85;
+  color: var(--muted);
+  text-align: right;
+}
+
+.assignment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--rule);
+  border-top: 0;
+  background: var(--rule);
+}
+.assignment-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 268px;
+  padding: 1.15rem 1.1rem 1.05rem;
+  background: var(--surface);
+  color: inherit;
+  transition: background-color 0.18s var(--ease);
+}
+.assignment-card:hover { background: var(--surface-2); }
+.assignment-no {
+  font-family: var(--font-serif);
+  font-size: 2.55rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--rule-strong);
+  transition: color 0.18s var(--ease);
+}
+.assignment-card:hover .assignment-no { color: var(--accent); }
+.assignment-kicker {
+  margin-top: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.assignment-card h3 {
+  margin-top: 0.3rem;
+  font-family: var(--font-serif);
+  font-size: 1.26rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.assignment-sub {
+  margin-top: 0.12rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.assignment-desc {
+  flex: 1;
+  margin-top: 0.55rem;
+  font-size: 0.78rem;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.assignment-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--accent);
+}
+.assignment-card:hover .assignment-link { text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- 15. responsive ---------- */
 @media (max-width: 1080px) {
   .post-layout { grid-template-columns: minmax(0, 1fr); }
@@ -953,6 +1065,10 @@ body.nav-open .backdrop { opacity: 1; visibility: visible; }
     justify-content: center;
   }
   .lab-callout-figure svg { width: 110px; }
+  .assignments-head { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .assignments-head > p { text-align: left; }
+  .assignment-grid { grid-template-columns: minmax(0, 1fr); }
+  .assignment-card { min-height: 0; }
 }
 
 @media (max-width: 640px) {
