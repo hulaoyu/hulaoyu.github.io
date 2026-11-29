@@ -692,6 +692,17 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 }
 .project .facts b { font-weight: 400; color: var(--muted); }
 .project .btn { margin-top: 1.2rem; }
+.project-note {
+  display: inline-block;
+  margin: 1.2rem 0 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  padding-bottom: 2px;
+}
+.project-note:hover { border-color: var(--accent); }
 .project .shot {
   display: block; border: 1px solid var(--rule); border-radius: var(--radius);
   background: var(--surface); box-shadow: var(--shadow); overflow: hidden;

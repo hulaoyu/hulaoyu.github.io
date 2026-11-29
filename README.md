@@ -23,12 +23,9 @@ site/
 ├── feed.xml                RSS（由构建脚本生成）
 ├── sitemap.xml / robots.txt
 ├── posts/
-│   ├── mlp-observatory.html
-│   ├── inkprint.html        鉴伪台的长文（原理、校准、边界）
-│   ├── codex-built-this.html
-│   ├── keep-the-process.html
-│   ├── ledger-of-25.html
-│   └── single-file.html
+│   ├── mlp-observatory.html 第二次作业：说明 + 三条规矩 + 25 个参数的账本
+│   ├── inkprint.html        第三次作业的长文（原理、校准、边界）
+│   └── codex-built-this.html 第一次作业的 AI Agent 使用小结
 ├── mlp/index.html          MLP 观测台（单文件，可交互）
 ├── lab/forensic/index.html 墨证 · AI 鉴伪台（单页，可交互）
 ├── assets/
@@ -66,7 +63,7 @@ python -m http.server 8000
 
 ### 写一篇新文章
 
-1. 复制 `content/posts/single-file.html` 为 `content/posts/我的文章.html`。
+1. 复制 `content/posts/codex-built-this.html` 为 `content/posts/我的文章.html`。
 2. 改开头那段 meta：
 
    ```html
