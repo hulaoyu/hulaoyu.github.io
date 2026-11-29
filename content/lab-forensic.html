@@ -1,0 +1,317 @@
+<div class="ink-hero">
+  <div class="ink-hero-copy">
+    <p class="eyebrow">LAB 02 · AIGC FORENSICS · 2026</p>
+    <h1>墨证<span class="ink-dot">·</span>AI 鉴伪台</h1>
+    <p class="ink-lede">「像不像 AI 写的」通常被当成一句直觉。这里把它拆成 12 个可复核的数：句长、路标词、套话、口语颗粒、标点、具体性……再用页面自带的 24 段标注样本，在浏览器里训练一个逻辑回归。它不联网，不调用接口，也不假装能看穿作者。</p>
+    <p class="ink-badges">
+      <span>纯前端 · 离线</span><span>12 维文风特征</span><span>现场训练</span><span>指纹与证据链</span>
+    </p>
+    <div class="ink-hero-actions">
+      <a class="btn" href="#bench">开始取证 <span aria-hidden="true">↓</span></a>
+      <a class="ink-textlink" href="%rel%posts/inkprint.html">读它怎么工作 <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="ink-fine">文本不离开浏览器。判断是证据，不是判决。</p>
+  </div>
+
+  <aside class="ink-hero-doc" aria-label="鉴伪台档案封面">
+    <div class="ink-doc-top"><span>CASE / LAB–02</span><span>INKPRINT</span></div>
+    <canvas id="inkHeroSeal" class="ink-hero-seal" width="360" height="360" aria-label="由哈希生成的指纹图案"></canvas>
+    <div class="ink-doc-grid">
+      <div><span>特征</span><b>12</b></div>
+      <div><span>语料</span><b>36</b></div>
+      <div><span>模型</span><b>LR</b></div>
+      <div><span>运行</span><b>LOCAL</b></div>
+    </div>
+    <p class="ink-doc-note">图案由内容指纹生成，不是二维码。每份报告都不一样。</p>
+    <div class="ink-stamp" aria-hidden="true">墨证<br><small>INKPRINT</small></div>
+  </aside>
+</div>
+
+<nav class="ink-subnav" aria-label="鉴伪台章节">
+  <a href="#bench"><span>01</span>工作台</a>
+  <a href="#blind"><span>02</span>盲测</a>
+  <a href="#adversary"><span>03</span>对抗</a>
+  <a href="#engine"><span>04</span>引擎</a>
+  <a href="#ledger"><span>05</span>档案</a>
+  <a href="#limits"><span>06</span>边界</a>
+</nav>
+
+<section class="ink-section" id="bench">
+  <header class="ink-sec-head">
+    <span class="ink-no">01</span>
+    <h2>工作台</h2>
+    <p>贴一段中文，拿到分数、逐维证据和一枚内容指纹。分数只说明它离哪一类文风更近。</p>
+  </header>
+
+  <div class="ink-bench">
+    <div class="ink-card ink-input-card">
+      <div class="ink-card-head">
+        <span class="ink-label">待检文本 / SAMPLE</span>
+        <span class="ink-count" id="inkCount">0 字</span>
+      </div>
+      <textarea id="inkText" rows="9" spellcheck="false" aria-label="待检测的中文文本" placeholder="把一段中文贴在这里：作文、周报、公众号、聊天记录都行。至少 40 个字，越长越稳。"></textarea>
+
+      <div class="ink-sample-row" aria-label="示例文本">
+        <button type="button" class="ink-chip" data-sample="H13">人写 · 球场</button>
+        <button type="button" class="ink-chip" data-sample="A13">模型 · 自律</button>
+        <button type="button" class="ink-chip" data-sample="A18">模型 · 口语</button>
+        <button type="button" class="ink-chip" data-sample="short">短句 · 反例</button>
+      </div>
+
+      <div class="ink-input-actions">
+        <button type="button" class="ink-btn ink-btn-primary" id="inkAnalyze">开始取证 <kbd>⌘↵</kbd></button>
+        <button type="button" class="ink-btn" id="inkClear">清空</button>
+        <span class="ink-hint" id="inkInputHint">建议 120 字以上</span>
+      </div>
+      <p class="ink-privacy">不发送请求、不写远端日志。本页只在你的设备上计算。</p>
+
+      <div class="ink-input-guide">
+        <p class="ink-label">怎么读 / HOW TO READ</p>
+        <ol>
+          <li><b>先看分</b><span>0–100，只表示它离哪一类文风更近，不是作者身份。</span></li>
+          <li><b>再看方向</b><span>右栏逐维贡献：红色推向「模型」，青色推向「人写」。</span></li>
+          <li><b>最后看指纹</b><span>它绑定这段文本与这组权重，改一个字就会变。</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="ink-card ink-result-card" id="inkResult" aria-live="polite">
+      <div class="ink-result-empty" id="inkEmpty">
+        <canvas id="inkEmptySeal" class="ink-empty-seal" width="300" height="300" aria-hidden="true"></canvas>
+        <p class="ink-empty-title">还没有样本</p>
+        <p class="ink-empty-text">贴一段文字，或从左边挑一段现成的。<br>结果会出现在这里，并附上逐维证据。</p>
+      </div>
+
+      <div id="inkResultBody" hidden>
+        <div class="ink-score-row">
+          <div class="ink-gauge-wrap">
+            <canvas id="inkGauge" class="ink-gauge" width="260" height="170" aria-hidden="true"></canvas>
+            <div class="ink-gauge-num"><b id="inkScore">0</b><span>/100</span></div>
+          </div>
+          <div class="ink-verdict">
+            <p class="ink-label">模型倾向 / VERDICT</p>
+            <h3 id="inkVerdict">—</h3>
+            <p class="ink-verdict-note" id="inkVerdictNote">—</p>
+            <p class="ink-meta-line" id="inkMeta">—</p>
+          </div>
+        </div>
+
+        <div class="ink-seal-row">
+          <canvas id="inkSeal" class="ink-seal" width="260" height="260" aria-label="本次报告的内容指纹图案"></canvas>
+          <div class="ink-seal-copy">
+            <p class="ink-label">内容指纹 / DIGEST</p>
+            <code class="ink-hash" id="inkHash">—</code>
+            <p class="ink-fine">文本、权重、分数与版本一起做 SHA-256，取前 16 位。改一个字，指纹就变。</p>
+            <div class="ink-report-actions">
+              <button type="button" class="ink-mini" id="inkCopyReport">复制报告</button>
+              <button type="button" class="ink-mini" id="inkCopyLink">复制取证链接</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ink-radar-box">
+          <div class="ink-radar-head"><span class="ink-label">八轴剖面 / PROFILE</span><span class="ink-fine">虚线 = 训练集均值</span></div>
+          <canvas id="inkRadar" class="ink-radar" width="560" height="380" aria-label="八轴文风剖面图"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ink-evidence" id="inkEvidence" hidden>
+    <div class="ink-evidence-head">
+      <div>
+        <p class="ink-label">证据分解 / EVIDENCE</p>
+        <h3>分数是怎么凑出来的</h3>
+      </div>
+      <div class="ink-sort" role="group" aria-label="证据排序">
+        <button type="button" data-sort="contrib" aria-pressed="true">按贡献</button>
+        <button type="button" data-sort="table" aria-pressed="false">按特征表</button>
+      </div>
+    </div>
+    <div class="ink-bars" id="inkBars"></div>
+    <p class="ink-bars-legend"><span class="ink-leg ink-leg-human">左：把人往「人写」推</span><span class="ink-leg ink-leg-ai">右：把人往「模型」推</span><span class="ink-leg">长度 = |标准化值 × 权重|</span></p>
+  </div>
+
+  <div class="ink-annotate" id="inkAnnotate" hidden>
+    <div class="ink-annotate-copy">
+      <p class="ink-label">标注视图 / CLUES</p>
+      <h3>被点名的词</h3>
+      <div class="ink-annotated" id="inkAnnotated"></div>
+      <p class="ink-mark-legend">
+        <span class="mk mk-cliche">套话</span>
+        <span class="mk mk-connective">路标词</span>
+        <span class="mk mk-hedge">限制语</span>
+        <span class="mk mk-colloquial">口语</span>
+      </p>
+    </div>
+    <div class="ink-annotate-side">
+      <p class="ink-label">其他线索 / NOTES</p>
+      <ul class="ink-notes" id="inkNotes"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="ink-section" id="blind">
+  <header class="ink-sec-head">
+    <span class="ink-no">02</span>
+    <h2>盲测擂台</h2>
+    <p>六段文字，三段人写、三段模型写。你先判，鉴伪台后判，最后一起揭晓。</p>
+  </header>
+
+  <div class="ink-blind-top">
+    <p class="ink-blind-intro">顺序每局重排。别急着看分数，先读句子：哪一段有具体的、没用的人间细节？哪一段每句都正确，却换掉主语也不影响？</p>
+    <div class="ink-scoreboard">
+      <span>你 <b id="inkYouScore">0</b>/6</span>
+      <span>鉴伪台 <b id="inkMachineScore">0</b>/6</span>
+      <button type="button" class="ink-mini" id="inkBlindReset">换一局</button>
+    </div>
+  </div>
+
+  <div class="ink-blind-grid" id="inkBlindGrid"></div>
+  <p class="ink-blind-summary" id="inkBlindSummary">选完六段，这里会给出总结。</p>
+</section>
+
+<section class="ink-section" id="adversary">
+  <header class="ink-sec-head">
+    <span class="ink-no">03</span>
+    <h2>对抗实验</h2>
+    <p>不改事实，只改文风：加几句口语、拆几个长句、删掉路标词，看分数怎么掉。</p>
+  </header>
+
+  <div class="ink-adv">
+    <div class="ink-adv-panel">
+      <div class="ink-adv-head">
+        <span class="ink-label">改写台 / PERTURB</span>
+        <span class="ink-fine">每次改写都会重新计算，不是预设动画</span>
+      </div>
+      <div class="ink-adv-buttons">
+        <button type="button" class="ink-chip" data-adv="colloquial">加口语</button>
+        <button type="button" class="ink-chip" data-adv="split">拆长句</button>
+        <button type="button" class="ink-chip" data-adv="strip">删路标词</button>
+        <button type="button" class="ink-chip" data-adv="detail">加具体细节</button>
+        <button type="button" class="ink-chip ink-chip-ghost" data-adv="reset">重置</button>
+      </div>
+      <div class="ink-adv-meter">
+        <span>原分 <b id="inkAdvBefore">–</b></span>
+        <span class="ink-arrow">→</span>
+        <span>现分 <b id="inkAdvAfter">–</b></span>
+        <span class="ink-delta" id="inkAdvDelta"></span>
+      </div>
+      <div class="ink-adv-text" id="inkAdvText">载入中…</div>
+      <p class="ink-fine" id="inkAdvNote">分数掉得越快，说明这个探测器越依赖表面文风。它不是一个「AI 作者探测器」。</p>
+    </div>
+    <aside class="ink-adv-aside">
+      <p class="ink-label">为什么做这一步</p>
+      <p>检测器和生成器在打一场不对称的仗：生成器只要找到一个能过关的写法，检测器却要挡住所有写法。改写实验把这件事摊开——<strong>只改文风就能掉分，说明分数不是作者身份。</strong></p>
+      <p>真实研究里，同义改写、翻译往返、人工润色都能显著降低检测率。所以我不把分数写成「AI 概率」，只写成「模型倾向」。</p>
+    </aside>
+  </div>
+</section>
+
+<section class="ink-section" id="engine">
+  <header class="ink-sec-head">
+    <span class="ink-no">04</span>
+    <h2>引擎剖面</h2>
+    <p>没有预训练权重，也没有写死的分数。每次打开页面，它都用 24 段样本重新训练一遍。</p>
+  </header>
+
+  <div class="ink-engine">
+    <div class="ink-engine-main">
+      <p class="ink-engine-intro">模型是一个 12 维逻辑回归：先把每个特征在训练集上标准化，再学一组权重，最后用 sigmoid 把加权和压到 0–1。页面显示的是除以温度 1.5 之后的校准分，避免出现 0.00 和 1.00 这种过分漂亮的数字。</p>
+
+      <dl class="ink-metrics">
+        <div><dt>训练集</dt><dd id="inkTrainAcc">—</dd><span>24 段，用于拟合</span></div>
+        <div><dt>留一法</dt><dd id="inkLooAcc">—</dd><span>每次抽掉一段重训</span></div>
+        <div><dt>留出集</dt><dd id="inkTestAcc">—</dd><span>6 段，从未参与训练</span></div>
+        <div><dt>盲测集</dt><dd id="inkBlindAcc">—</dd><span>6 段，含两段难例</span></div>
+      </dl>
+
+      <div class="ink-loss-box">
+        <div class="ink-loss-head"><span class="ink-label">训练损失 / LOSS</span><span class="ink-fine" id="inkLossNote">—</span></div>
+        <canvas id="inkLoss" class="ink-loss" width="620" height="220" aria-label="逻辑回归训练损失曲线"></canvas>
+      </div>
+
+      <div class="ink-callout">
+        <span class="ink-callout-title">模型卡 / MODEL CARD</span>
+        <p>逻辑回归 · 12 维 · L2 = 0.015 · 900 轮全批量梯度下降 · 固定初始化。训练、留一法、留出集与盲测都在浏览器里现算，刷新页面结果不变。小样本、同源语料，准确率只对这批文字负责。</p>
+      </div>
+    </div>
+
+    <div class="ink-engine-side">
+      <div class="ink-side-head">
+        <p class="ink-label">权重 / WEIGHTS</p>
+        <p class="ink-fine">正 = 推向「模型」，负 = 推向「人写」</p>
+      </div>
+      <div class="ink-weight-list" id="inkFeatureTable"></div>
+      <p class="ink-fine ink-weight-foot">权重是学出来的，不是按常识写的。比如「正式标点」在这里是负权重——因为训练语料里的人写样本反而更爱用冒号和破折号。</p>
+      <p class="ink-fine ink-engine-hash">引擎指纹 <code id="inkEngineHash">—</code> · 这组权重的 SHA-256 前 12 位</p>
+    </div>
+  </div>
+</section>
+
+<section class="ink-section" id="ledger">
+  <header class="ink-sec-head">
+    <span class="ink-no">05</span>
+    <h2>证据链</h2>
+    <p>每次取证写一条本机记录，后一条咬着前一条的哈希。改过任何一条，校验就会断。</p>
+  </header>
+
+  <div class="ink-ledger">
+    <div class="ink-ledger-top">
+      <div class="ink-ledger-status" id="inkLedgerStatus">正在读取本机档案…</div>
+      <div class="ink-ledger-actions">
+        <button type="button" class="ink-mini" id="inkVerify">校验证据链</button>
+        <button type="button" class="ink-mini" id="inkExport">导出 JSON</button>
+        <button type="button" class="ink-mini ink-mini-danger" id="inkWipe">清空</button>
+      </div>
+    </div>
+    <ol class="ink-ledger-list" id="inkLedgerList"></ol>
+    <p class="ink-fine">只存在这台设备的 localStorage：序号、时间、40 字摘要、分数、输入哈希、模型哈希和链签名。没有全文，也不上传。</p>
+  </div>
+
+  <div class="ink-callout ink-callout-dark">
+    <span class="ink-callout-title">为什么指纹能提高仿制成本</span>
+    <p>样式可以照抄，结论抄不走。每份报告同时绑定三样东西：这段文本的哈希、这组模型权重的哈希、上一条记录的签名。换了输入、改了权重、动了档案，指纹或链条就会对不上。想复刻这个作品，光抄界面不够，得把引擎、语料、校准和证据链一起做对。</p>
+  </div>
+</section>
+
+<section class="ink-section" id="limits">
+  <header class="ink-sec-head">
+    <span class="ink-no">06</span>
+    <h2>边界</h2>
+    <p>这一节比前面所有分数都重要。</p>
+  </header>
+
+  <div class="ink-limits">
+    <article>
+      <h3>它测的是文风，不是作者</h3>
+      <p>「AI 写的」是一个关于生产过程的事实，文本里没有这个事实。模型只能看到词、句、标点，于是它学到的其实是「像不像这批语料里的模型文风」。一个人刻意写得整齐，也会被判成模型；一段模型文字被改成大白话，也会被判成人写。盲测里的 A18 就是这样漏掉的。</p>
+    </article>
+    <article>
+      <h3>样本小，语料同源</h3>
+      <p>24 段训练、6 段留出、6 段盲测，全部由同一个人收集和撰写。留一法 91.7%、留出集 100%、盲测 83.3%，这些数字只对这批文字负责，不能外推到真实作业、论文或新闻。换一个领域、换一种文体，权重就要重学。</p>
+    </article>
+    <article>
+      <h3>误判的代价不对称</h3>
+      <p>把一段人写的文字判成 AI，伤害的是具体的人；把 AI 写的判成人写，最多是漏掉一次。所以这个页面不提供「一键判定」，只提供分数、证据和「不确定」这一档。任何拿它当处分依据的用法，都是滥用。</p>
+    </article>
+    <article>
+      <h3>真正可靠的溯源在生成之前</h3>
+      <p>事后检测永远是一场追赶。更稳的办法是在生成时就留下凭证：水印、签名、内容来源记录（比如 C2PA）。没有凭证时，统计检测只能作为辅助线索，不能作为证据链的起点。这也是我把指纹和档案做进来的原因：让「这份结论是谁、用什么算出来的」至少可复核。</p>
+    </article>
+  </div>
+
+  <div class="ink-limits-cta">
+    <p>想知道这 12 个特征、训练过程和这些数字是怎么来的，读这篇长文。</p>
+    <a class="btn" href="%rel%posts/inkprint.html">读《把「像不像 AI 写的」拆成证据》<span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<div class="ink-endnote">
+  <p><b>墨证 / INKPRINT</b> · 单页 · 原生 JS · Canvas · 无外部请求</p>
+  <p>文本不离开浏览器；判断留给人。</p>
+</div>
+
+<script src="%rel%assets/js/forensic-data.js"></script>
+<script src="%rel%assets/js/forensic-engine.js"></script>
+<script src="%rel%assets/js/forensic-lab.js"></script>

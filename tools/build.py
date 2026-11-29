@@ -34,13 +34,14 @@ SITE = {
     "desc": "胡天宇的个人站：交互式解释器、前端，和一些没被裁掉的中间过程。",
     "author": "胡天宇",
     "github": "https://github.com/hulaoyu",
-    "url": "https://hulaoyu.github.io/hulaoyu-",
+    "url": "https://hulaoyu.github.io",
     "year": 2026,
 }
 
 NAV = [
     ("index.html", "首页", "home"),
     ("projects.html", "作品", "grid"),
+    ("lab/forensic/index.html", "鉴伪", "scan"),
     ("categories.html", "分类", "folder"),
     ("tags.html", "标签", "hash"),
     ("archives.html", "归档", "archive"),
@@ -54,16 +55,15 @@ ICONS = {
     "hash": '<path d="M9.5 4 7.5 20M16.5 4l-2 16M4 9h16M3 15h16"/>',
     "archive": '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
     "user": '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.9-5.3 7.5-5.3s6.7 1.7 7.5 5.3"/>',
+    "scan": '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/><path d="M4 12h16" stroke-dasharray="2 3"/>',
     "search": '<circle cx="11" cy="11" r="6.2"/><path d="m15.8 15.8 4.2 4.2"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "up": '<path d="M12 19V6M6 12l6-6 6 6"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M4.6 4.6l1.3 1.3M18.1 18.1l1.3 1.3M3 12h1.8M19.2 12H21M4.6 19.4l1.3-1.3M18.1 5.9l1.3-1.3"/>',
     "moon": '<path d="M20 14.4A8.4 8.4 0 1 1 9.6 4a6.7 6.7 0 0 0 10.4 10.4z"/>',
     "system": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 7 8.4 6 8.4-6"/>',
     "rss": '<path d="M5 19a1.2 1.2 0 1 1 0-2.4A1.2 1.2 0 0 1 5 19zM4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15"/>',
-    "github": None,  # 用实心图标，单独处理
-    "external": '<path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
+    "github": None,
 }
 
 GITHUB_PATH = (
@@ -79,8 +79,7 @@ GITHUB_PATH = (
 
 def icon(name: str, cls: str = "icon") -> str:
     if name == "github":
-        body = GITHUB_PATH
-        return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{body}</svg>'
+        return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{GITHUB_PATH}</svg>'
     body = ICONS[name]
     return (
         f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -177,7 +176,7 @@ def theme_boot() -> str:
 </script>"""
 
 
-def page_head(title, desc, rel, canonical, extra=""):
+def page_head(title, desc, rel, canonical, head_extra=""):
     full_title = title if title == SITE["name"] else f"{title} | {SITE['name']}"
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -196,7 +195,7 @@ def page_head(title, desc, rel, canonical, extra=""):
 <link rel="icon" href="{rel}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{esc(SITE['name'])}" href="{rel}feed.xml">
 <link rel="stylesheet" href="{rel}assets/css/site.css">
-{theme_boot()}{extra}"""
+{head_extra}{theme_boot()}"""
 
 
 def sidebar(active, rel):
@@ -248,7 +247,7 @@ def sidebar(active, rel):
 </aside>"""
 
 
-def topbar(rel, crumb_parts, current=""):
+def topbar(rel, crumb_parts):
     crumbs = [f'<a href="{rel}index.html">首页</a>']
     for label, href in crumb_parts:
         if href:
@@ -331,14 +330,14 @@ def search_dialog(rel):
 </dialog>"""
 
 
-def page(title, desc, body, rel="", active="", crumb=(), body_class="", path=""):
+def page(title, desc, body, rel="", active="", crumb=(), path="", head_extra=""):
     canonical = f"{SITE['url']}/{path}".rstrip("/")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-root="{rel}">
 <head>
-{page_head(title, desc, rel, canonical)}
+{page_head(title, desc, rel, canonical, head_extra=head_extra)}
 </head>
-<body{f' class="{body_class}"' if body_class else ''}>
+<body>
 <a class="skip-link" href="#main">跳到正文</a>
 <div class="progress" id="progress" aria-hidden="true"></div>
 
@@ -395,11 +394,14 @@ def post_item(p, rel, heading="h2"):
 # 页面
 # --------------------------------------------------------------------------- #
 def build_index():
+    teaser = (CONTENT / "lab-teaser.html").read_text(encoding="utf-8").strip()
     body = f"""<div class="page-head">
   <p class="eyebrow">POSTS · {SITE['year']}</p>
   <h1>{esc(SITE['name'])}</h1>
   <p class="lede">{esc(SITE['desc'])}</p>
 </div>
+
+{teaser}
 
 <div class="post-list">
   {chr(10).join(post_item(p, '') for p in POSTS)}
@@ -416,9 +418,7 @@ def build_toc(body):
     for level, hid, raw in heads:
         title = strip_tags(raw)
         title = re.sub(r"^§\s*", "", title)
-        lis.append(
-            f'<li class="lvl-{level}"><a href="#{hid}">{esc(title)}</a></li>'
-        )
+        lis.append(f'<li class="lvl-{level}"><a href="#{hid}">{esc(title)}</a></li>')
     return f"""<aside class="toc" aria-label="文章目录">
   <p class="toc-title">目录</p>
   <ol>
@@ -437,14 +437,8 @@ def build_posts():
 
         pager = ""
         if newer or older:
-            left = ""
-            right = ""
-            if newer:
-                left = f'<a class="prev" href="{rel}{newer["url"]}"><span class="dir">← 更新一篇</span><span class="ttl">{esc(newer["title"])}</span></a>'
-            else:
-                left = '<span class="placeholder"></span>'
-            if older:
-                right = f'<a class="next" href="{rel}{older["url"]}"><span class="dir">更早一篇 →</span><span class="ttl">{esc(older["title"])}</span></a>'
+            left = f'<a class="prev" href="{rel}{newer["url"]}"><span class="dir">← 更新一篇</span><span class="ttl">{esc(newer["title"])}</span></a>' if newer else '<span class="placeholder"></span>'
+            right = f'<a class="next" href="{rel}{older["url"]}"><span class="dir">更早一篇 →</span><span class="ttl">{esc(older["title"])}</span></a>' if older else ""
             pager = f'<nav class="pager" aria-label="上下篇">{left}{right}</nav>'
 
         cats = "".join(chip(c, "cat", rel) for c in p["categories"])
@@ -491,7 +485,6 @@ def build_posts():
 def build_categories():
     if not CATS:
         return
-    first = next(iter(CATS))
     body = [f"""<div class="page-head">
   <p class="eyebrow">分类 · {len(CATS)} 个</p>
   <h1>按分类翻</h1>
@@ -582,7 +575,6 @@ def build_archives():
   <p class="lede">从最近的一篇往前翻。目前一共 {len(POSTS)} 篇，都是自己写的。</p>
 </div>"""]
 
-    total = len(POSTS)
     for year in sorted(by_year, reverse=True):
         items = by_year[year]
         rows = "".join(
@@ -597,7 +589,7 @@ def build_archives():
 </div>"""
         )
 
-    out = page("归档", f"按时间排列的全部文章，共 {total} 篇。", "\n".join(chunks), active="归档", crumb=[("归档", None)], path="archives.html")
+    out = page("归档", f"按时间排列的全部文章，共 {len(POSTS)} 篇。", "\n".join(chunks), active="归档", crumb=[("归档", None)], path="archives.html")
     (ROOT / "archives.html").write_text(out, encoding="utf-8")
 
 
@@ -606,6 +598,27 @@ def build_simple(name, title, desc, active, file_name, rel=""):
     body = raw.replace("%rel%", rel)
     out = page(title, desc, body, rel=rel, active=active, crumb=[(title, None)], path=name)
     (ROOT / name).write_text(out, encoding="utf-8")
+
+
+def build_lab():
+    """鉴伪台是独立页面，但仍套站点的侧栏、顶栏和搜索。"""
+    rel = "../../"
+    raw = (CONTENT / "lab-forensic.html").read_text(encoding="utf-8")
+    body = raw.replace("%rel%", rel)
+    head = f'<link rel="stylesheet" href="{rel}assets/css/lab.css">'
+    out = page(
+        "墨证 · AI 鉴伪台",
+        "墨证：把「像不像 AI 写的」拆成 12 维可复核证据。纯前端训练逻辑回归，带逐维贡献、内容指纹与本机证据链。",
+        body,
+        rel=rel,
+        active="鉴伪",
+        crumb=[("作品", f"{rel}projects.html"), ("墨证 · 鉴伪台", None)],
+        path="lab/forensic/index.html",
+        head_extra=head,
+    )
+    target = ROOT / "lab" / "forensic"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "index.html").write_text(out, encoding="utf-8")
 
 
 def build_404():
@@ -679,10 +692,8 @@ def build_feed():
 
 
 def build_sitemap():
-    urls = ["", "projects.html", "categories.html", "tags.html", "archives.html", "about.html"] + [p["url"] for p in POSTS]
-    rows = "\n".join(
-        f"  <url><loc>{esc(SITE['url'])}/{u}</loc></url>" for u in urls
-    )
+    urls = ["", "projects.html", "lab/forensic/index.html", "categories.html", "tags.html", "archives.html", "about.html"] + [p["url"] for p in POSTS]
+    rows = "\n".join(f"  <url><loc>{esc(SITE['url'])}/{u}</loc></url>" for u in urls)
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {rows}
@@ -698,7 +709,8 @@ def main():
     build_categories()
     build_tags()
     build_archives()
-    build_simple("projects.html", "作品", "两件作品：一台会学习的机器，和一个由对话搭起来的站。", "作品", "projects.html")
+    build_simple("projects.html", "作品", "三件作品：一台会学习的机器、一个 AI 鉴伪台，和一个由对话搭起来的站。", "作品", "projects.html")
+    build_lab()
     build_simple("about.html", "关于", "关于胡天宇：交互式解释器、前端，和这个站为什么长这样。", "关于", "about.html")
     build_404()
     build_data()

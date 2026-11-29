@@ -1,8 +1,9 @@
 # 胡天宇的小站
 
 一个纯静态的个人站：左侧栏 + 文章流 + 分类 / 标签 / 归档，外加一个真的在训练的
-MLP 交互观测台。版式参考 [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy)
-的骨架（[liuzr-523.github.io](https://liuzr-523.github.io) 用的就是它），配色换成观测台
+MLP 交互观测台，和一个把 AI 文风拆成证据的鉴伪台。版式参考
+[Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) 的骨架
+（[liuzr-523.github.io](https://liuzr-523.github.io) 用的就是它），配色换成观测台
 那套纸白、墨黑、朱红与青。
 
 没有构建依赖：没有 Ruby、没有 Node、没有一个外部请求。所有页面都能离线打开。
@@ -12,7 +13,7 @@ MLP 交互观测台。版式参考 [Chirpy](https://github.com/cotes2020/jekyll-
 ```text
 site/
 ├── index.html              首页（文章列表）
-├── projects.html           作品（观测台 + 这个小站）
+├── projects.html           作品（观测台 + 鉴伪台 + 这个小站）
 ├── categories.html         分类
 ├── tags.html               标签
 ├── archives.html           归档
@@ -22,17 +23,25 @@ site/
 ├── sitemap.xml / robots.txt
 ├── posts/
 │   ├── mlp-observatory.html
+│   ├── inkprint.html        鉴伪台的长文（原理、校准、边界）
 │   ├── codex-built-this.html
 │   ├── keep-the-process.html
 │   ├── ledger-of-25.html
 │   └── single-file.html
 ├── mlp/index.html          MLP 观测台（单文件，可交互）
+├── lab/forensic/index.html 墨证 · AI 鉴伪台（单页，可交互）
 ├── assets/
-│   ├── css/site.css        全部样式（明暗两套变量）
+│   ├── css/site.css        站点样式（明暗两套变量）
+│   ├── css/lab.css         鉴伪台样式（只在该页加载）
 │   ├── js/site.js          主题、抽屉、搜索、目录高亮、阅读进度、复制
+│   ├── js/forensic-data.js 36 段标注语料（训练 / 留出 / 盲测）
+│   ├── js/forensic-engine.js 特征、逻辑回归、留一法、SHA-256
+│   ├── js/forensic-lab.js  工作台、盲测、对抗、Canvas、证据链
 │   ├── data/posts.js       搜索索引（构建时生成）
-│   └── img/                头像、favicon、文章配图
+│   └── img/                头像、favicon、文章配图、鉴伪台封面
 ├── content/                源文件：页面对应的 HTML 片段
+│   ├── lab-forensic.html   鉴伪台正文（构建时套上站点的壳）
+│   ├── lab-teaser.html     首页顶部的鉴伪台入口
 │   └── posts/*.html        每篇文章 = 一段 meta + 正文
 ├── tools/build.py          构建脚本（只用 Python 标准库）
 └── README.md
@@ -137,6 +146,21 @@ URL、版权年份。改完重跑构建。
 地址不会立刻出现：分支部署通常 1 分钟，Actions 首次要 2–5 分钟。构建失败时去
 **Actions** 标签页或仓库的 **Deployments** 看日志，比盯着 Pages 页面有效。
 
+## 鉴伪台里有什么
+
+`lab/forensic/index.html`（源码在 `content/lab-forensic.html`）是一个中文文风探测器：
+
+- **12 维特征**：句长、句长波动、路标词、套话、口语颗粒、正式标点、问叹密度、二字重复、具体性、抽象名词、模糊限制语、用字丰富度。
+- **现场训练**：24 段训练、6 段留出、6 段盲测，共 36 段。每次打开页面重新训练一个 12 维逻辑回归，并现算留一法、留出集和盲测准确率。
+- **可解释结果**：分数、逐维贡献（`wᵢ zᵢ`）、标注视图、八轴剖面。
+- **可复核**：内容指纹绑定「文本 + 权重 + 分数 + 版本」；每次取证写一条本机哈希链，可校验、可导出 JSON。
+- **对抗实验**：加口语、拆长句、删路标词、加具体细节，看分数怎么掉。
+- **盲测擂台**：六段文字，人先判、机器后判，最后一起揭晓。
+
+它不联网、不调用模型接口，也不把分数叫「AI 概率」：测的是「离这批语料的哪种文风更近」，不是作者身份。语料只有 36 段且同源，准确率不能外推到真实作业或论文。相关长文在 `posts/inkprint.html`。
+
+想改语料：编辑 `assets/js/forensic-data.js`，保持 `split` 为 `train` / `test` / `blind`，然后重跑构建。想改特征或训练参数：编辑 `assets/js/forensic-engine.js`。改完记得同步页面上的「模型卡」和文章里的数字。
+
 ## 说明
 
 - 站内没有分析脚本、没有第三方字体、没有任何外部请求。
@@ -144,4 +168,6 @@ URL、版权年份。改完重跑构建。
 - 主题三态（浅色 / 深色 / 跟随系统）存在 `localStorage`，首屏用内联脚本提前定色，
   不会闪白。
 - 文章内容整理自 <https://hulaoyu.github.io/> 与
-  <https://hulaoyu.github.io/hulaoyu-/>，观测台是其中的单页演示。
+  <https://hulaoyu.github.io/hulaoyu-/>，观测台与鉴伪台是其中的两个单页演示。
+- 鉴伪台的 36 段语料全部内联在 JS 里，没有训练集下载，也没有远程推理；`file://`
+  下也能跑。`crypto.subtle` 不可用时退回 FNV-1a 指纹，页面会照常工作。

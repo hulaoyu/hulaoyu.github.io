@@ -7,13 +7,13 @@
 <meta name="description" content="胡天宇的个人站：交互式解释器、前端，和一些没被裁掉的中间过程。">
 <meta name="author" content="胡天宇">
 <meta name="theme-color" content="#fbf9f4">
-<link rel="canonical" href="https://hulaoyu.github.io/hulaoyu-">
+<link rel="canonical" href="https://hulaoyu.github.io">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="胡天宇的小站">
 <meta property="og:title" content="胡天宇的小站">
 <meta property="og:description" content="胡天宇的个人站：交互式解释器、前端，和一些没被裁掉的中间过程。">
-<meta property="og:url" content="https://hulaoyu.github.io/hulaoyu-">
-<meta property="og:image" content="https://hulaoyu.github.io/hulaoyu-/assets/img/preview.png">
+<meta property="og:url" content="https://hulaoyu.github.io">
+<meta property="og:image" content="https://hulaoyu.github.io/assets/img/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="胡天宇的小站" href="feed.xml">
@@ -49,6 +49,7 @@
     <ul>
         <li><a href="index.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a></li>
         <li><a href="projects.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>作品</a></li>
+        <li><a href="lab/forensic/index.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/><path d="M4 12h16" stroke-dasharray="2 3"/></svg>鉴伪</a></li>
         <li><a href="categories.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.2h7A1.5 1.5 0 0 1 19 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 18.5z"/></svg>分类</a></li>
         <li><a href="tags.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4 7.5 20M16.5 4l-2 16M4 9h16M3 15h16"/></svg>标签</a></li>
         <li><a href="archives.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>归档</a></li>
@@ -99,8 +100,63 @@
   <p class="lede">胡天宇的个人站：交互式解释器、前端，和一些没被裁掉的中间过程。</p>
 </div>
 
+<section class="lab-callout" aria-labelledby="lab-callout-title">
+  <div class="lab-callout-copy">
+    <p class="eyebrow">LAB 02 · AI 鉴伪 · 2026</p>
+    <h2 id="lab-callout-title">墨证：把「像不像 AI 写的」拆成证据</h2>
+    <p>12 个可解释的文风特征，24 段标注样本在浏览器里现训一个逻辑回归。分数、逐维贡献、内容指纹和一条本机证据链，全部当场算出来，不调用任何接口。</p>
+    <div class="lab-callout-stats">
+      <span><b>12</b> 维特征</span>
+      <span><b>36</b> 段语料</span>
+      <span><b>0</b> 外部请求</span>
+    </div>
+    <a class="btn" href="lab/forensic/index.html">打开鉴伪台 <span aria-hidden="true">→</span></a>
+  </div>
+  <a class="lab-callout-figure" href="lab/forensic/index.html" aria-label="打开墨证 AI 鉴伪台">
+    <svg viewBox="0 0 220 220" role="img" aria-label="指纹、证据条与八轴剖面示意">
+      <g fill="none" stroke="currentColor" stroke-width="1">
+        <circle cx="110" cy="104" r="82" opacity=".16"/>
+        <circle cx="110" cy="104" r="62" opacity=".26"/>
+        <circle cx="110" cy="104" r="42" opacity=".36"/>
+        <path d="M110 14v16M110 178v16M20 104h16M184 104h16" opacity=".5"/>
+      </g>
+      <path d="M110 48 L146 82 L138 128 L110 154 L76 132 L70 88 Z" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".75"/>
+      <text x="110" y="113" text-anchor="middle" font-family="Songti SC, STSong, serif" font-size="34" fill="var(--ink)" opacity=".82">墨</text>
+      <g fill="var(--accent)">
+        <rect x="42" y="168" width="7" height="26" opacity=".85"/>
+        <rect x="55" y="158" width="7" height="36" opacity=".7"/>
+        <rect x="68" y="174" width="7" height="20" opacity=".9"/>
+        <rect x="81" y="148" width="7" height="46" opacity=".6"/>
+        <rect x="94" y="164" width="7" height="30" opacity=".8"/>
+        <rect x="107" y="154" width="7" height="40" opacity=".65"/>
+        <rect x="120" y="170" width="7" height="24" opacity=".9"/>
+        <rect x="133" y="160" width="7" height="34" opacity=".7"/>
+        <rect x="146" y="176" width="7" height="18" opacity=".85"/>
+        <rect x="159" y="166" width="7" height="28" opacity=".6"/>
+      </g>
+      <g fill="none" stroke="var(--teal)" stroke-width="1" opacity=".7">
+        <path d="M42 188h124"/>
+        <path d="M42 192h124" stroke-dasharray="2 4"/>
+      </g>
+    </svg>
+    <span class="lab-callout-tag">LIVE / 可交互</span>
+  </a>
+</section>
+
 <div class="post-list">
   <article class="post-item">
+  <h2><span class="pin">置顶</span><a href="posts/inkprint.html">把「像不像 AI 写的」拆成证据：墨证鉴伪台</a></h2>
+  <p class="meta">
+    <time datetime="2026-11-29">2026/11/29</time>
+    <span class="dot">·</span>
+    <span>项目</span>
+    <span class="dot">·</span>
+    <span>约 10 分钟</span>
+  </p>
+  <p class="excerpt">12 个文风特征、24 段标注样本、一个在浏览器里现训的逻辑回归。分数只是入口，真正想做的是：让「为什么」可以逐项复核，让「这份结论」有一枚改不掉的指纹。</p>
+  <a class="read-more" href="posts/inkprint.html">继续阅读 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</article>
+<article class="post-item">
   <h2><span class="pin">置顶</span><a href="posts/mlp-observatory.html">「从瞎猜开始」：把一台 <span class="nowrap">2–6–1</span> 的小机器摊在桌面上</a></h2>
   <p class="meta">
     <time datetime="2026-11-18">2026/11/18</time>
@@ -166,21 +222,21 @@
     <section>
       <h2>最近更新</h2>
       <ul class="foot-list">
+        <li><a href="posts/inkprint.html"><span class="when">2026/11/29</span>把「像不像 AI 写的」拆成证据：墨证鉴伪台</a></li>
         <li><a href="posts/mlp-observatory.html"><span class="when">2026/11/18</span>「从瞎猜开始」：把一台 2–6–1 的小机器摊在桌面上</a></li>
         <li><a href="posts/codex-built-this.html"><span class="when">2026/11/02</span>一次对话，把站做出来：和 Codex 搭首页</a></li>
-        <li><a href="posts/keep-the-process.html"><span class="when">2026/10/21</span>把账摊开：解释一件事，别只给答案</a></li>
       </ul>
     </section>
     <section>
       <h2>热门标签</h2>
       <div class="foot-tags">
-        <a href="tags.html#tag=Canvas">Canvas<span class="n">2</span></a>
+        <a href="tags.html#tag=Canvas">Canvas<span class="n">3</span></a>
         <a href="tags.html#tag=GitHub%20Pages">GitHub Pages<span class="n">2</span></a>
         <a href="tags.html#tag=MLP">MLP<span class="n">2</span></a>
         <a href="tags.html#tag=AI%20Agent">AI Agent<span class="n">1</span></a>
+        <a href="tags.html#tag=AI%20%E9%89%B4%E4%BC%AA">AI 鉴伪<span class="n">1</span></a>
         <a href="tags.html#tag=Codex">Codex<span class="n">1</span></a>
         <a href="tags.html#tag=%E4%BA%A4%E4%BA%92%E8%A7%A3%E9%87%8A%E5%99%A8">交互解释器<span class="n">1</span></a>
-        <a href="tags.html#tag=%E5%86%99%E4%BD%9C">写作<span class="n">1</span></a>
       </div>
       <div class="foot-list" style="margin-top:1rem">
         <a href="feed.xml">RSS 订阅 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19a1.2 1.2 0 1 1 0-2.4A1.2 1.2 0 0 1 5 19zM4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15"/></svg></a>
