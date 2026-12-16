@@ -18,7 +18,8 @@
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="胡天宇的小站" href="../../feed.xml">
 <link rel="stylesheet" href="../../assets/css/site.css">
-<link rel="stylesheet" href="../../assets/css/lab.css"><script>
+<link rel="stylesheet" href="../../assets/css/lab.css">
+<link rel="stylesheet" href="../../assets/css/image-lab.css"><script>
   (function () {
     var p = 'system';
     try { p = localStorage.getItem('theme-pref') || 'system'; } catch (e) {}
@@ -100,10 +101,11 @@
     <h1>墨证<span class="ink-dot">·</span>AI 鉴伪台</h1>
     <p class="ink-lede">「像不像 AI 写的」通常被当成一句直觉。这里把它拆成 12 个可复核的数：句长、路标词、套话、口语颗粒、标点、具体性……再用页面自带的 24 段标注样本，在浏览器里训练一个逻辑回归。它不联网，不调用接口，也不假装能看穿作者。</p>
     <p class="ink-badges">
-      <span>纯前端 · 离线</span><span>12 维文风特征</span><span>现场训练</span><span>指纹与证据链</span>
+      <span class="ink-new-badge">新增 · 图像鉴伪</span><span>纯前端 · 离线</span><span>12 维文风特征</span><span>现场训练</span><span>指纹与证据链</span>
     </p>
     <div class="ink-hero-actions">
-      <a class="btn" href="#bench">开始取证 <span aria-hidden="true">↓</span></a>
+      <a class="btn ink-btn-accent" href="#image">先看图像鉴伪 <span aria-hidden="true">↓</span></a>
+      <a class="btn" href="#bench">开始文本取证 <span aria-hidden="true">↓</span></a>
       <a class="ink-textlink" href="../../posts/inkprint.html">读它怎么工作 <span aria-hidden="true">→</span></a>
     </div>
     <p class="ink-fine">文本不离开浏览器。判断是证据，不是判决。</p>
@@ -123,7 +125,88 @@
   </aside>
 </div>
 
+<section class="ink-section ink-image-section" id="image" aria-labelledby="image-title">
+  <span class="ink-image-flag">新增 / NEW</span>
+
+  <header class="ink-sec-head ink-image-head">
+    <span class="ink-no">00</span>
+    <div class="ink-image-heading">
+      <p class="eyebrow">图像鉴伪 / IMAGE FORENSICS</p>
+      <h2 id="image-title">一张脸，可能是谁生成的？</h2>
+    </div>
+    <p>三张证件照风格的合成样本，只有一张的统计痕迹来自相机。先选，再揭晓；往下再把换脸的编码器 / 解码器拆开。</p>
+  </header>
+
+  <div class="ink-face-lab">
+    <div class="ink-face-main">
+      <div class="ink-face-grid" id="inkFaceGrid" aria-live="polite"></div>
+      <div class="ink-face-bar">
+        <p class="ink-face-result" id="inkFaceResult">先选一张你认为来自相机的脸。</p>
+        <div class="ink-face-actions">
+          <button type="button" class="ink-mini" id="inkFaceSpectrum">看噪声层频谱</button>
+          <button type="button" class="ink-mini" id="inkFaceReset">换一批</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="ink-face-aside">
+      <p class="ink-label">为什么难 / WHY</p>
+      <p>生成模型能把皮肤磨得很干净，换脸能把一个人的五官接到另一个人的头上。肉眼看到的是「像」，鉴伪要找的是像素里的统计痕迹：周期峰、噪声不一致、融合边界。</p>
+      <p class="ink-fine">本页三张脸由 Canvas 现场合成，不对应任何真实人物；「相机」是按相机噪声特性做的模拟。重点是让痕迹可计算，不是照片级真实度。</p>
+    </aside>
+  </div>
+
+  <div class="ink-pipe-block">
+    <div class="ink-pipe-head">
+      <div>
+        <p class="eyebrow">DEEPFAKE PIPELINE</p>
+        <h3>换脸：共享编码器 + 人物专属解码器</h3>
+      </div>
+      <p>把 A 的脸编码成一个 z，再交给 B 的解码器 D_B。编码器共享，解码器按人物分开——这是「换脸」最朴素的流水线。</p>
+    </div>
+
+    <div class="ink-pipe-layout">
+      <div class="ink-pipe-diagram">
+        <figure class="ink-pipe-node">
+          <canvas id="inkPipeSource" width="280" height="350"></canvas>
+          <figcaption>源人物 A</figcaption>
+        </figure>
+
+        <div class="ink-pipe-middle">
+          <div class="ink-pipe-box">
+            <span class="ink-label">共享编码器 E</span>
+            <div class="ink-pipe-latent" id="inkPipeLatent" aria-hidden="true"></div>
+            <p>同一组权重</p>
+          </div>
+          <div class="ink-pipe-arrow" aria-hidden="true">→ z →</div>
+          <div class="ink-pipe-decoders" id="inkPipeDecoders" role="group" aria-label="选择目标人物解码器">
+            <button type="button" class="ink-pipe-decoder" data-pipe-id="0">D_A</button>
+            <button type="button" class="ink-pipe-decoder is-active" data-pipe-id="1">D_B</button>
+            <button type="button" class="ink-pipe-decoder" data-pipe-id="2">D_C</button>
+          </div>
+        </div>
+
+        <figure class="ink-pipe-node">
+          <canvas id="inkPipeOut" width="280" height="350"></canvas>
+          <figcaption id="inkPipeOutLabel">目标人物 B</figcaption>
+        </figure>
+      </div>
+
+      <div class="ink-pipe-controls">
+        <label class="ink-pipe-range" for="inkPipeAlpha">身份融合
+          <input type="range" id="inkPipeAlpha" min="0" max="100" value="100">
+          <output id="inkPipeAlphaOut">1.00</output>
+        </label>
+        <label class="ink-pipe-check"><input type="checkbox" id="inkPipeSeam" checked> 显示融合边界</label>
+        <button type="button" class="ink-mini" id="inkPipeReset">重置</button>
+        <p class="ink-fine" id="inkPipeNote">α = 0 是源人物 A，α = 1 是目标人物；中间的重影是融合区。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <nav class="ink-subnav" aria-label="鉴伪台章节">
+  <a href="#image"><span>00</span>图像</a>
   <a href="#bench"><span>01</span>工作台</a>
   <a href="#blind"><span>02</span>盲测</a>
   <a href="#adversary"><span>03</span>对抗</a>
@@ -411,6 +494,7 @@
 <script src="../../assets/js/forensic-data.js"></script>
 <script src="../../assets/js/forensic-engine.js"></script>
 <script src="../../assets/js/forensic-lab.js"></script>
+<script src="../../assets/js/forensic-image.js"></script>
 
 <footer class="site-foot">
   <div class="foot-widgets">

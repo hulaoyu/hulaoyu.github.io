@@ -609,7 +609,10 @@ def build_lab():
     rel = "../../"
     raw = (CONTENT / "lab-forensic.html").read_text(encoding="utf-8")
     body = raw.replace("%rel%", rel)
-    head = f'<link rel="stylesheet" href="{rel}assets/css/lab.css">'
+    head = (
+        f'<link rel="stylesheet" href="{rel}assets/css/lab.css">\n'
+        f'<link rel="stylesheet" href="{rel}assets/css/image-lab.css">'
+    )
     out = page(
         "第三次作业 · 墨证 · AI 鉴伪台",
         "第三次作业（AI 鉴伪）：把「像不像 AI 写的」拆成 12 维可复核证据。纯前端训练逻辑回归，带逐维贡献、内容指纹与本机证据链。",
