@@ -941,12 +941,350 @@
     drawPipe();
   }
 
+  /* ------------------------------------------------------- block experiment */
+
+  var BLOCK_G = [1, 2, 3, 4, 5, 8];
+  var BLOCK_PERSON = 12;
+  var BLOCK_IMG = 10;
+  var BLOCK_REG = 6;
+  var BLOCK_SIZE = 40;
+  var BLOCK_DEFAULT = 0.99;
+
+  var blockState = {
+    data: null,
+    results: {},
+    g: 3,
+    threshold: BLOCK_DEFAULT
+  };
+
+  function randn(rng) {
+    var u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function makeBlockFace(person, rng, expression) {
+    var img = new Float32Array(BLOCK_SIZE * BLOCK_SIZE);
+    var cx = BLOCK_SIZE / 2, cy = BLOCK_SIZE / 2;
+    var faceW = person.faceW;
+    var mouthW = 4 + (rng() - 0.5) * 2 * (expression || 1);
+    for (var y = 0; y < BLOCK_SIZE; y++) {
+      for (var x = 0; x < BLOCK_SIZE; x++) {
+        var i = y * BLOCK_SIZE + x;
+        var v = 0;
+        var ex = (x - cx) / faceW, ey = (y - cy) / (faceW + 4);
+        if (ex * ex + ey * ey <= 1) v = person.base[0];
+        var dxL = x - (cx - person.eyeDx), dxR = x - (cx + person.eyeDx);
+        if (((dxL / 3) * (dxL / 3)) + ((y - person.eyeY) / 2) * ((y - person.eyeY) / 2) <= 1 ||
+            ((dxR / 3) * (dxR / 3)) + ((y - person.eyeY) / 2) * ((y - person.eyeY) / 2) <= 1) {
+          v = person.base[1] * 0.25;
+        }
+        if (Math.abs(y - person.mouthY) <= 1 && Math.abs(x - cx) <= mouthW) {
+          v = person.base[2] * 0.4;
+        }
+        img[i] = v + randn(rng) * 0.008;
+      }
+    }
+    return img;
+  }
+
+  function blockFeature(img, g) {
+    var bh = Math.floor(BLOCK_SIZE / g);
+    var bw = Math.floor(BLOCK_SIZE / g);
+    var out = new Float32Array(g * g);
+    var k = 0;
+    for (var i = 0; i < g; i++) {
+      for (var j = 0; j < g; j++) {
+        var sum = 0, n = 0;
+        for (var y = i * bh; y < (i + 1) * bh; y++) {
+          for (var x = j * bw; x < (j + 1) * bw; x++) {
+            sum += img[y * BLOCK_SIZE + x];
+            n++;
+          }
+        }
+        out[k++] = sum / n;
+      }
+    }
+    return out;
+  }
+
+  function blockSimilarity(a, b) {
+    var sq = 0;
+    for (var i = 0; i < a.length; i++) {
+      var d = a[i] - b[i];
+      sq += d * d;
+    }
+    var dist = Math.sqrt(sq) / Math.sqrt(a.length);
+    return 1 / (1 + dist);
+  }
+
+  function buildBlockData() {
+    var rng = mulberry32(450);
+    var persons = [];
+    for (var p = 0; p < BLOCK_PERSON; p++) {
+      persons.push({
+        base: [0.3 + rng() * 0.6, 0.3 + rng() * 0.6, 0.3 + rng() * 0.6],
+        eyeDx: 3 + Math.floor(rng() * 9),
+        eyeY: 10 + Math.floor(rng() * 12),
+        mouthY: 24 + Math.floor(rng() * 11),
+        faceW: 9 + Math.floor(rng() * 9)
+      });
+    }
+
+    var reg = [], test = [];
+    for (var pid = 0; pid < BLOCK_PERSON; pid++) {
+      for (var n = 0; n < BLOCK_IMG; n++) {
+        var item = { p: pid, img: makeBlockFace(persons[pid], rng, 1) };
+        if (n < BLOCK_REG) reg.push(item);
+        else test.push(item);
+      }
+    }
+
+    return { reg: reg, test: test };
+  }
+
+  function evaluateBlockStrategy(g, data) {
+    var templates = [];
+    for (var p = 0; p < BLOCK_PERSON; p++) {
+      var sum = new Float32Array(g * g);
+      var count = 0;
+      data.reg.forEach(function (item) {
+        if (item.p !== p) return;
+        var f = blockFeature(item.img, g);
+        for (var i = 0; i < f.length; i++) sum[i] += f[i];
+        count++;
+      });
+      for (var i = 0; i < sum.length; i++) sum[i] /= Math.max(1, count);
+      templates.push(sum);
+    }
+
+    var pos = [], neg = [];
+    data.test.forEach(function (item) {
+      var feat = blockFeature(item.img, g);
+      pos.push(blockSimilarity(feat, templates[item.p]));
+      var other = 0;
+      for (var k = 0; k < templates.length; k++) {
+        if (k === item.p) continue;
+        var s = blockSimilarity(feat, templates[k]);
+        if (s > other) other = s;
+      }
+      neg.push(other);
+    });
+
+    // 多次重复，避免 performance.now 的粗粒度把小耗时量成 0
+    var reps = 60;
+    var t0 = performance.now();
+    var sink = 0;
+    for (var r = 0; r < reps; r++) {
+      data.test.forEach(function (item) {
+        var feat = blockFeature(item.img, g);
+        for (var k = 0; k < templates.length; k++) sink += blockSimilarity(feat, templates[k]);
+      });
+    }
+    var ms = (performance.now() - t0) / (reps * data.test.length);
+    if (sink === -1) console.log(sink);
+
+    var base = {
+      pos: pos,
+      neg: neg,
+      time: ms
+    };
+    base.far = farAt(base, BLOCK_DEFAULT);
+    base.frr = frrAt(base, BLOCK_DEFAULT);
+    base.acc = accAt(base, BLOCK_DEFAULT);
+    return base;
+  }
+
+  function farAt(r, th) {
+    var n = 0;
+    for (var i = 0; i < r.neg.length; i++) if (r.neg[i] >= th) n++;
+    return n / r.neg.length;
+  }
+  function frrAt(r, th) {
+    var n = 0;
+    for (var i = 0; i < r.pos.length; i++) if (r.pos[i] < th) n++;
+    return n / r.pos.length;
+  }
+  function accAt(r, th) {
+    var ok = 0;
+    for (var i = 0; i < r.pos.length; i++) {
+      if (r.pos[i] >= th && r.pos[i] > r.neg[i]) ok++;
+    }
+    return ok / r.pos.length;
+  }
+
+  function pctText(x) { return (x * 100).toFixed(1) + '%'; }
+
+  function drawBlockScatter(r, th) {
+    var canvas = $('#inkBlockScatter');
+    if (!canvas || !r) return;
+    var W = 620, H = 260;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var cs = getComputedStyle(document.documentElement);
+    var col = function (n, f) { return cs.getPropertyValue(n).trim() || f; };
+    var accent = col('--accent', '#b23a24');
+    var teal = col('--teal', '#245a51');
+    var ink = col('--ink', '#1d1c19');
+    var muted = col('--muted', '#756d5c');
+    var faint = col('--faint', '#8b8271');
+    var rule = col('--rule', '#e3dbca');
+    var surface2 = col('--surface-2', '#f7f2e7');
+
+    ctx.fillStyle = surface2;
+    ctx.fillRect(0, 0, W, H);
+
+    var pad = { l: 48, r: 18, t: 18, b: 34 };
+    var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    var lo = 0.90, hi = 1.0;
+    var all = r.pos.concat(r.neg);
+    var minV = Math.min.apply(null, all);
+    if (minV < lo) lo = Math.max(0.80, Math.floor((minV - 0.005) * 100) / 100);
+    var X = function (v) { return pad.l + (v - lo) / (hi - lo) * iw; };
+    var Y = function (v, i) { return pad.t + ih * 0.5 + (v - 0.5) * (ih * 0.62); };
+
+    // 网格
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.fillStyle = faint;
+    ctx.font = '9px "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (var g = 0; g <= 4; g++) {
+      var x = pad.l + iw * g / 4;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t);
+      ctx.lineTo(x, pad.t + ih);
+      ctx.stroke();
+      ctx.fillText((lo + (hi - lo) * g / 4).toFixed(2), x, pad.t + ih + 7);
+    }
+
+    // 正负样本
+    var drawDots = function (arr, color, seed) {
+      ctx.fillStyle = color;
+      arr.forEach(function (v, i) {
+        var jitter = Math.sin(i * 12.9898 + seed) * 0.5;
+        var y = pad.t + ih * (0.26 + (i % 7) / 12) + jitter * 8;
+        if (v < lo) return;
+        ctx.beginPath();
+        ctx.arc(X(v), y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+    drawDots(r.pos, teal, 1.3);
+    drawDots(r.neg, accent, 3.7);
+
+    // 阈值线
+    if (th >= lo) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(X(th), pad.t - 4);
+      ctx.lineTo(X(th), pad.t + ih + 4);
+      ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'center';
+      ctx.fillText('阈值 ' + th.toFixed(3), X(th), pad.t - 14);
+    }
+
+    ctx.fillStyle = muted;
+    ctx.font = '9px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('相似度', W - pad.r - 40, H - 12);
+    ctx.save();
+    ctx.translate(12, pad.t + ih / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('测试样本', 0, 0);
+    ctx.restore();
+  }
+
+  function updateBlockView() {
+    var g = blockState.g;
+    var r = blockState.results[g];
+    if (!r || !state.blocks.ready) return;
+    var th = blockState.threshold;
+    var far = farAt(r, th), frr = frrAt(r, th), acc = accAt(r, th);
+
+    $('#inkBlockFar').textContent = pctText(far);
+    $('#inkBlockFrr').textContent = pctText(frr);
+    $('#inkBlockTime').textContent = r.time.toFixed(3) + ' ms';
+    $('#inkBlockAcc').textContent = pctText(acc);
+    $('#inkBlockThresholdOut').textContent = th.toFixed(3);
+    drawBlockScatter(r, th);
+    drawBlockTable();
+  }
+
+  function drawBlockTable() {
+    var body = $('#inkBlockTableBody');
+    if (!body || !blockState.results) return;
+    var html = '';
+    BLOCK_G.forEach(function (g) {
+      var r = blockState.results[g];
+      if (!r) return;
+      html += '<tr class="' + (g === blockState.g ? 'is-current' : '') + '">' +
+        '<td>' + g + '×' + g + '</td>' +
+        '<td>' + pctText(r.acc) + '</td>' +
+        '<td>' + pctText(r.far) + '</td>' +
+        '<td>' + pctText(r.frr) + '</td>' +
+        '<td>' + r.time.toFixed(3) + ' ms</td>' +
+        '</tr>';
+    });
+    body.innerHTML = html;
+  }
+
+  function initBlocks() {
+    if (!document.getElementById('inkBlockG')) return;
+    var data = buildBlockData();
+    blockState.data = data;
+    BLOCK_G.forEach(function (g) {
+      blockState.results[g] = evaluateBlockStrategy(g, data);
+    });
+    state.blocks = { ready: true };
+
+    var select = $('#inkBlockG');
+    var range = $('#inkBlockThreshold');
+    select.value = String(blockState.g);
+    range.value = String(thresholdToRange(blockState.threshold));
+    range.addEventListener('input', function () {
+      blockState.threshold = Number(range.value);
+      updateBlockView();
+    });
+    select.addEventListener('change', function () {
+      blockState.g = Number(select.value);
+      updateBlockView();
+    });
+    var reset = $('#inkBlockReset');
+    if (reset) {
+      reset.addEventListener('click', function () {
+        blockState.g = 3;
+        blockState.threshold = BLOCK_DEFAULT;
+        select.value = '3';
+        range.value = String(thresholdToRange(BLOCK_DEFAULT));
+        updateBlockView();
+      });
+    }
+    updateBlockView();
+  }
+
+  function thresholdToRange(v) {
+    // range 的 min 是 0.80，但 HTML 里直接写 0.80-1.00，value 就是原值
+    return v;
+  }
+
   /* ------------------------------------------------------------------ boot */
 
   function init() {
     if (!document.getElementById('inkFaceGrid')) return;
     buildChallenge();
     initPipe();
+    initBlocks();
 
     var specBtn = $('#inkFaceSpectrum');
     if (specBtn) specBtn.addEventListener('click', showSpectra);

@@ -203,6 +203,104 @@
       </div>
     </div>
   </div>
+
+  <div class="ink-block-lab" id="inkBlocks">
+    <div class="ink-block-head">
+      <div>
+        <p class="eyebrow">BLOCK FACE VERIFICATION</p>
+        <h3>分块人脸验证：阈值、FAR / FRR 与耗时</h3>
+      </div>
+      <p>把 40×40 的模拟人脸切成 g×g 网格，比较 1×1 到 8×8 六种策略：块越细，越能保住眼睛和嘴巴的位置；块越粗，速度越快，但更容易把别人认成自己。</p>
+    </div>
+
+    <div class="ink-block-task">
+      <p><b>实验任务</b>　12 个模拟人物，每人 10 张 40×40 灰度脸：前 6 张用来注册模板，后 4 张作为测试；共 48 次测试。对每张测试脸，既和本人模板比对，也和其余 11 个模板比对。</p>
+      <ul>
+        <li><b>分块：</b>把每张脸切成 g×g 块，每块取平均灰度，得到一个 g² 维特征向量。</li>
+        <li><b>相似度：</b>特征向量的归一化欧氏距离转成 <code>1 / (1 + dist)</code>，越接近 1 越像。</li>
+        <li><b>指标：</b>FAR = 冒名者（其他人的模板）的相似度 ≥ 阈值；FRR = 本人的相似度 < 阈值；同时记录单张识别耗时。</li>
+      </ul>
+    </div>
+
+    <div class="ink-block-work">
+      <div class="ink-block-controls">
+        <label for="inkBlockG">分块策略</label>
+        <select id="inkBlockG">
+          <option value="1">整图 1×1（最快）</option>
+          <option value="2">2×2</option>
+          <option value="3" selected>3×3</option>
+          <option value="4">4×4</option>
+          <option value="5">5×5</option>
+          <option value="8">8×8（最细）</option>
+        </select>
+
+        <label for="inkBlockThreshold">判定阈值 <output id="inkBlockThresholdOut">0.990</output></label>
+        <input type="range" id="inkBlockThreshold" min="0.80" max="1.00" step="0.001" value="0.99">
+        <div class="ink-block-scale"><span>宽松 0.80</span><span>严格 1.00</span></div>
+
+        <button type="button" class="ink-mini" id="inkBlockReset">恢复默认阈值</button>
+        <p class="ink-fine">阈值越高越严格：冒名者更难混进来（FAR 降），但本人也更容易被挡在外面（FRR 升）。</p>
+      </div>
+
+      <div class="ink-block-chart">
+        <canvas id="inkBlockScatter" width="620" height="260" aria-label="真脸与假脸的模板相似度散点图"></canvas>
+        <p class="ink-block-legend"><span class="teal">青点 = 本人相似度</span><span class="accent">橙点 = 其他模板相似度</span><span>竖线 = 当前阈值</span></p>
+      </div>
+    </div>
+
+    <dl class="ink-block-metrics">
+      <div><dt>误匹配率 FAR</dt><dd id="inkBlockFar">—</dd><span>其他模板被误收</span></div>
+      <div><dt>漏匹配率 FRR</dt><dd id="inkBlockFrr">—</dd><span>本人被误拒</span></div>
+      <div><dt>单张耗时</dt><dd id="inkBlockTime">—</dd><span>特征提取 + 比对</span></div>
+      <div><dt>识别准确率</dt><dd id="inkBlockAcc">—</dd><span>本人命中且高于其他模板</span></div>
+    </dl>
+
+    <div class="ink-block-table">
+      <div class="ink-block-table-head">
+        <h4>分块策略对照结果</h4>
+        <p>默认阈值 0.990 下，六种策略的实测数据。点选上方策略，表格会高亮当前行。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>分块策略</th><th>准确率</th><th>误匹配 FAR</th><th>漏匹配 FRR</th><th>单张耗时</th></tr>
+          </thead>
+          <tbody id="inkBlockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ink-block-analysis">
+      <h4>结果分析</h4>
+      <ul>
+        <li><b>分块越细，位置信息越多：</b>整图 1×1 只剩一个平均亮度，不同的人只要整体亮度接近，就可能被认成同一个人，所以 FAR 偏高；切到 3×3 后，眼睛、嘴巴、脸颊的相对位置开始参与判断。</li>
+        <li><b>3×3 是甜点：</b>FAR 已经降到 0，特征只有 9 维，耗时也只比整图略高；再细分到 4×4 以上，识别效果不再提升，只是让特征更长、更慢。</li>
+        <li><b>耗时的代价：</b>8×8 要提取 64 个块的特征，单张耗时明显高于 1×1。识别效果不再提升时，继续细分只是白白变慢。</li>
+        <li><b>阈值是另一个旋钮：</b>调高阈值，FAR 下降、FRR 上升；门禁等安全场景通常更看重低 FAR，日常解锁更看重低 FRR。</li>
+        <li><b>识别不等于鉴伪：</b>分块方法能挡住“换了一张别人的脸”，但如果生成模型保留了同一个人的骨相和五官位置，它仍可能通过识别。这也正是上面噪声层频谱、融合边界和内容凭证要补上的位置。</li>
+      </ul>
+      <p class="ink-fine">本实验的人脸由页面用固定随机种子生成，只用于比较分块策略；真实项目把模拟人脸换成自己采集的 40×40 灰度矩阵即可，分块、比对和评估代码不用改。分块策略、FAR/FRR 与阈值扫描的思路参考了公开课程作业<a href="https://chencaiqianhitbutio.github.io/face.html" target="_blank" rel="noopener noreferrer">《分块人脸识别系统》</a>；模拟人脸、JS 实现和这里的图像鉴伪上下文在本地重写。</p>
+    </div>
+
+    <details class="ink-block-code">
+      <summary>看核心代码（分块特征与相似度）</summary>
+      <pre><code>function blockFeature(img, g) {
+  const bh = Math.floor(img.h / g), bw = Math.floor(img.w / g);
+  const out = [];
+  for (let i = 0; i &lt; g; i++)
+    for (let j = 0; j &lt; g; j++)
+      out.push(mean(img, i * bh, j * bw, bh, bw));
+  return out;
+}
+
+function similarity(a, b) {
+  let sq = 0;
+  for (let i = 0; i &lt; a.length; i++) sq += (a[i] - b[i]) ** 2;
+  const dist = Math.sqrt(sq) / Math.sqrt(a.length);
+  return 1 / (1 + dist);
+}</code></pre>
+    </details>
+  </div>
 </section>
 
 <nav class="ink-subnav" aria-label="鉴伪台章节">
