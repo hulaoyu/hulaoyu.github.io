@@ -31,7 +31,7 @@ SITE = {
     "name": "胡天宇的小站",
     "tagline": "把不好解释的东西，拆成能动手的部分。",
     "tagline_html": "把不好解释的东西，<br>拆成能动手的部分。",
-    "desc": "胡天宇的个人站：三次课程作业（个人网站、MLP 可视化、AI 鉴伪），和一些没被裁掉的中间过程。",
+    "desc": "胡天宇的个人站：三次课程作业（个人网站、MLP 可视化、图像 / 人脸鉴伪），和一些没被裁掉的中间过程。",
     "author": "胡天宇",
     "github": "https://github.com/hulaoyu",
     "url": "https://hulaoyu.github.io",
@@ -614,8 +614,8 @@ def build_lab():
         f'<link rel="stylesheet" href="{rel}assets/css/image-lab.css">'
     )
     out = page(
-        "第三次作业 · 墨证 · AI 鉴伪台",
-        "第三次作业（AI 鉴伪）：把「像不像 AI 写的」拆成 12 维可复核证据。纯前端训练逻辑回归，带逐维贡献、内容指纹与本机证据链。",
+        "第三次作业 · 墨证 · 人脸鉴伪台",
+        "第三次作业（图像 / 人脸鉴伪）：三张脸盲测、换脸流水线、分块人脸验证，以及 GenD 跨数据集案例与鉴伪评估；文本鉴伪作为附录保留。",
         body,
         rel=rel,
         active="鉴伪",
@@ -716,7 +716,7 @@ def main():
     build_categories()
     build_tags()
     build_archives()
-    build_simple("projects.html", "作业", "三次课程作业：个人网站（AI Agent 使用小结）、从瞎猜开始（MLP 可视化）、墨证 AI 鉴伪台。", "作业", "projects.html")
+    build_simple("projects.html", "作业", "三次课程作业：个人网站（AI Agent 使用小结）、从瞎猜开始（MLP 可视化）、墨证人脸鉴伪台（图像 / 人脸鉴伪）。", "作业", "projects.html")
     build_lab()
     build_simple("about.html", "关于", "关于胡天宇：交互式解释器、前端，和这个站为什么长这样。", "关于", "about.html")
     build_404()

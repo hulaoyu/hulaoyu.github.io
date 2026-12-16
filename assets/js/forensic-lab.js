@@ -1060,7 +1060,9 @@
   }
 
   function observeNav() {
-    var sections = $$('.ink-section');
+    var sections = $$('.ink-section, #text-appendix').sort(function (a, b) {
+      return a.offsetTop - b.offsetTop;
+    });
     var links = $$('.ink-subnav a');
     if (!sections.length || !links.length) return;
     var ticking = false;

@@ -182,6 +182,98 @@
 .ink-face-aside p + p { margin-top: 0.6rem; }
 .ink-face-aside .ink-fine { font-size: 0.58rem; line-height: 1.7; }
 
+/* ---------- image essay cards ---------- */
+.ink-image-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 244px;
+  gap: 1.2rem;
+  align-items: end;
+  margin-bottom: 0.9rem;
+  padding: 0.95rem 1.05rem;
+  border-left: 3px solid var(--teal);
+  background: var(--teal-soft);
+}
+.ink-image-intro h3 {
+  margin: 0.25rem 0 0.35rem;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ink-image-intro p {
+  font-size: 0.78rem;
+  line-height: 1.9;
+  color: var(--text);
+}
+.ink-image-intro > .ink-fine { text-align: right; }
+
+.ink-image-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+.ink-image-cards article {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ink-image-cards h4 {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ink-image-cards p {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.ink-image-essay {
+  margin-top: 2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+}
+.ink-essay-head h3 {
+  margin-top: 0.3rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ink-essay-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--rule);
+  overflow: hidden;
+}
+.ink-essay-grid article {
+  padding: 1rem 1.05rem;
+  background: var(--surface);
+}
+.ink-essay-grid h4 {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.ink-essay-grid p {
+  margin-top: 0.4rem;
+  font-size: 0.77rem;
+  line-height: 1.92;
+  color: var(--muted);
+}
+.ink-essay-grid b { color: var(--ink); }
+.ink-image-essay > .ink-fine { margin-top: 0.6rem; }
+
 /* ---------- pipeline ---------- */
 .ink-pipe-block {
   margin-top: 2rem;
@@ -344,6 +436,37 @@
   color: var(--muted);
 }
 .ink-pipe-check input { accent-color: var(--accent); }
+
+/* ---------- text appendix ---------- */
+.ink-appendix-head {
+  margin-top: 2.6rem;
+  padding-top: 1.5rem;
+  border-top: 3px double var(--rule-strong);
+  scroll-margin-top: calc(var(--topbar-h) + 54px);
+}
+.ink-appendix-head h2 {
+  margin-top: 0.35rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  font-weight: 600;
+  color: var(--ink);
+}
+.ink-appendix-head p {
+  max-width: 42rem;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  line-height: 1.85;
+  color: var(--muted);
+}
+.ink-appendix .ink-section {
+  padding: 2rem 0;
+}
+.ink-appendix .ink-sec-head {
+  margin-bottom: 1.2rem;
+}
+.ink-appendix .ink-sec-head h2 {
+  font-size: clamp(1.3rem, 2.4vw, 1.55rem);
+}
 
 /* ---------- block face verification ---------- */
 .ink-block-lab {
@@ -604,6 +727,8 @@
   .ink-pipe-head > p { text-align: left; }
   .ink-block-work { grid-template-columns: minmax(0, 1fr); }
   .ink-block-head > p { text-align: left; }
+  .ink-image-intro { grid-template-columns: minmax(0, 1fr); }
+  .ink-image-intro > .ink-fine { text-align: left; }
 }
 
 @media (max-width: 700px) {
@@ -617,4 +742,6 @@
   .ink-image-section { padding-top: 3.4rem; }
   .ink-image-flag { top: 0.7rem; }
   .ink-block-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ink-image-cards { grid-template-columns: minmax(0, 1fr); }
+  .ink-essay-grid { grid-template-columns: minmax(0, 1fr); }
 }

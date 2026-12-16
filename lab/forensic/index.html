@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第三次作业 · 墨证 · AI 鉴伪台 | 胡天宇的小站</title>
-<meta name="description" content="第三次作业（AI 鉴伪）：把「像不像 AI 写的」拆成 12 维可复核证据。纯前端训练逻辑回归，带逐维贡献、内容指纹与本机证据链。">
+<title>第三次作业 · 墨证 · 人脸鉴伪台 | 胡天宇的小站</title>
+<meta name="description" content="第三次作业（图像 / 人脸鉴伪）：三张脸盲测、换脸流水线、分块人脸验证，以及 GenD 跨数据集案例与鉴伪评估；文本鉴伪作为附录保留。">
 <meta name="author" content="胡天宇">
 <meta name="theme-color" content="#fbf9f4">
 <link rel="canonical" href="https://hulaoyu.github.io/lab/forensic/index.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="胡天宇的小站">
-<meta property="og:title" content="第三次作业 · 墨证 · AI 鉴伪台 | 胡天宇的小站">
-<meta property="og:description" content="第三次作业（AI 鉴伪）：把「像不像 AI 写的」拆成 12 维可复核证据。纯前端训练逻辑回归，带逐维贡献、内容指纹与本机证据链。">
+<meta property="og:title" content="第三次作业 · 墨证 · 人脸鉴伪台 | 胡天宇的小站">
+<meta property="og:description" content="第三次作业（图像 / 人脸鉴伪）：三张脸盲测、换脸流水线、分块人脸验证，以及 GenD 跨数据集案例与鉴伪评估；文本鉴伪作为附录保留。">
 <meta property="og:url" content="https://hulaoyu.github.io/lab/forensic/index.html">
 <meta property="og:image" content="https://hulaoyu.github.io/assets/img/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -97,36 +97,36 @@
   <main class="content" id="main">
 <div class="ink-hero">
   <div class="ink-hero-copy">
-    <p class="eyebrow">第三次作业 / 任务三 · AI 鉴伪 · 2026</p>
-    <h1>墨证<span class="ink-dot">·</span>AI 鉴伪台</h1>
-    <p class="ink-lede">「像不像 AI 写的」通常被当成一句直觉。这里把它拆成 12 个可复核的数：句长、路标词、套话、口语颗粒、标点、具体性……再用页面自带的 24 段标注样本，在浏览器里训练一个逻辑回归。它不联网，不调用接口，也不假装能看穿作者。</p>
+    <p class="eyebrow">第三次作业 / 任务三 · 图像 / 人脸鉴伪 · 2026</p>
+    <h1>墨证<span class="ink-dot">·</span>人脸鉴伪台</h1>
+    <p class="ink-lede">从眼部和光照等局部异常，到整张图、整段视频的统计痕迹：造假越逼真，鉴伪越要经得起新方法、压缩和转发。三张脸、换脸流水线和分块验证在这里；文本鉴伪保留为附录。</p>
     <p class="ink-badges">
-      <span class="ink-new-badge">新增 · 图像鉴伪</span><span>纯前端 · 离线</span><span>12 维文风特征</span><span>现场训练</span><span>指纹与证据链</span>
+      <span class="ink-new-badge">图像 / 人脸鉴伪</span><span>三张脸盲测</span><span>噪声层频谱</span><span>换脸流水线</span><span>分块验证</span><span>文本鉴伪 · 附录</span>
     </p>
     <div class="ink-hero-actions">
-      <a class="btn ink-btn-accent" href="#image">先看图像鉴伪 <span aria-hidden="true">↓</span></a>
-      <a class="btn" href="#bench">开始文本取证 <span aria-hidden="true">↓</span></a>
-      <a class="ink-textlink" href="../../posts/inkprint.html">读它怎么工作 <span aria-hidden="true">→</span></a>
+      <a class="btn ink-btn-accent" href="#image">先玩人脸鉴伪 <span aria-hidden="true">↓</span></a>
+      <a class="btn" href="#text-appendix">看文本附录 <span aria-hidden="true">↓</span></a>
+      <a class="ink-textlink" href="../../posts/inkprint.html">读文本鉴伪笔记 <span aria-hidden="true">→</span></a>
     </div>
-    <p class="ink-fine">文本不离开浏览器。判断是证据，不是判决。</p>
+    <p class="ink-fine">图像与识别实验在浏览器里现算；文本鉴伪是附录。判断是证据，不是判决。</p>
   </div>
 
-  <aside class="ink-hero-doc" aria-label="鉴伪台档案封面">
+  <aside class="ink-hero-doc" aria-label="人脸鉴伪台档案封面">
     <div class="ink-doc-top"><span>TASK 03 / CASE</span><span>INKPRINT</span></div>
     <canvas id="inkHeroSeal" class="ink-hero-seal" width="360" height="360" aria-label="由哈希生成的指纹图案"></canvas>
     <div class="ink-doc-grid">
-      <div><span>特征</span><b>12</b></div>
-      <div><span>语料</span><b>36</b></div>
-      <div><span>模型</span><b>LR</b></div>
+      <div><span>分块</span><b>6 种</b></div>
+      <div><span>人脸</span><b>3 张</b></div>
+      <div><span>指标</span><b>FAR/FRR</b></div>
       <div><span>运行</span><b>LOCAL</b></div>
     </div>
-    <p class="ink-doc-note">图案由内容指纹生成，不是二维码。每份报告都不一样。</p>
+    <p class="ink-doc-note">档案图案由哈希生成，不是二维码。每份报告都不一样。</p>
     <div class="ink-stamp" aria-hidden="true">墨证<br><small>INKPRINT</small></div>
   </aside>
 </div>
 
 <section class="ink-section ink-image-section" id="image" aria-labelledby="image-title">
-  <span class="ink-image-flag">新增 / NEW</span>
+  <span class="ink-image-flag">主体 / FACE</span>
 
   <header class="ink-sec-head ink-image-head">
     <span class="ink-no">00</span>
@@ -136,6 +136,30 @@
     </div>
     <p>三张证件照风格的合成样本，只有一张的统计痕迹来自相机。先选，再揭晓；往下再把换脸的编码器 / 解码器拆开。</p>
   </header>
+
+  <div class="ink-image-intro">
+    <div>
+      <p class="eyebrow">FROM LOCAL ANOMALY TO PROVENANCE</p>
+      <h3>从局部异常到来源核验</h3>
+      <p>早期检测看双眼反光、边缘和光照；现在还要看整张图、整段视频的统计痕迹。局部细节能提示异常，却不能单独证明真实性；造假越逼真，越要把检测放到新生成器、压缩和转发条件里复测。</p>
+    </div>
+    <p class="ink-fine">局部细节可提示异常，却不能单独证明真实性。</p>
+  </div>
+
+  <div class="ink-image-cards">
+    <article>
+      <h4>应用任务</h4>
+      <p>影视创作可以用合成面孔；冒充他人的视频却可能误导观众、侵害权益。鉴伪要判断画面是否经过合成或换脸，还要弄清可疑片段来自何处；单看一张截图，不足以判断整段视频。</p>
+    </article>
+    <article>
+      <h4>关键思路</h4>
+      <p>Deepfakes 的典型结构是共享编码器 + 人物专属解码器：编码器学习表情、口型等可迁移信息，每个人再用自己的解码器重建面容。把 A 的动作交给 B 的解码器，就得到带有 B 面貌的合成画面。</p>
+    </article>
+    <article>
+      <h4>难点在哪里</h4>
+      <p>换脸不是简单贴一张脸，而是同时保住动作、表情和目标人物外观。压缩、转发和重拍还会抹平伪造痕迹，让肉眼判断和自动检测都变难。</p>
+    </article>
+  </div>
 
   <div class="ink-face-lab">
     <div class="ink-face-main">
@@ -301,21 +325,55 @@ function similarity(a, b) {
 }</code></pre>
     </details>
   </div>
+
+  <div class="ink-image-essay">
+    <div class="ink-essay-head">
+      <p class="eyebrow">METHODS / CASE / EVALUATION</p>
+      <h3>方法、案例与评估</h3>
+    </div>
+    <div class="ink-essay-grid">
+      <article>
+        <h4>方法怎样工作</h4>
+        <p>早期检测器利用双眼反光、细节缺损等线索区分合成图与相机图；这些线索解释了为什么看似自然的脸仍可能露馅，却不能作为永远有效的真假规则。近期做法先收集真实与伪造样本，训练模型识别纹理、光照、运动或压缩后的异常，再在没见过的生成器与数据来源上测试。</p>
+      </article>
+      <article>
+        <h4>近期案例：换一种伪造还能认出来吗？</h4>
+        <p>WACV 2026 的 GenD 只微调预训练视觉模型中少量参数，训练时配对同一原视频的真实帧和伪造帧，减少模型记住拍摄来源的捷径。研究在 14 个跨数据集测试中比较检测器，报告平均跨集视频 AUROC 约 91%。这不代表任意新生成器或平台转发视频都能达到此值；实际系统应按生成方式、压缩程度和拍摄设备分别复测，并记录误报与漏检。</p>
+      </article>
+      <article>
+        <h4>AI 鉴伪如何评估</h4>
+        <p>转发的视频可能经过压缩、裁剪或换脸。鉴伪既要找出伪造，也不能把真实视频随意判假：<b>漏检</b>是伪造被判为真实；<b>误报</b>是真实被判为伪造。NIST OpenMFC 等公开评测会同时报告检测能力和误报水平；AUC 衡量不同阈值下的区分能力，实际审核还要固定可接受的误报率。</p>
+      </article>
+      <article>
+        <h4>准确率之外：人脸识别的安全边界</h4>
+        <p>能够识别人脸，也意味着系统可能受到伪造或冒用。准确率高不等于安全：授权合成与身份冒用要分开看待；鉴伪结果应结合原始文件、内容来源记录和人工复核。新生成器、声音换造与跨平台传播仍会改变检测难度。</p>
+      </article>
+    </div>
+    <p class="ink-fine">研究来源：NIST OpenMFC · GenD · WACV 2026。相关结论以原报告为准；本页把它们压缩成一组可对照的阅读卡片。</p>
+  </div>
 </section>
 
 <nav class="ink-subnav" aria-label="鉴伪台章节">
   <a href="#image"><span>00</span>图像</a>
-  <a href="#bench"><span>01</span>工作台</a>
-  <a href="#blind"><span>02</span>盲测</a>
-  <a href="#adversary"><span>03</span>对抗</a>
-  <a href="#engine"><span>04</span>引擎</a>
-  <a href="#ledger"><span>05</span>档案</a>
-  <a href="#limits"><span>06</span>边界</a>
+  <a href="#text-appendix"><span>附</span>文本</a>
+  <a href="#bench"><span>T1</span>工作台</a>
+  <a href="#blind"><span>T2</span>盲测</a>
+  <a href="#adversary"><span>T3</span>对抗</a>
+  <a href="#engine"><span>T4</span>引擎</a>
+  <a href="#ledger"><span>T5</span>档案</a>
+  <a href="#limits"><span>T6</span>边界</a>
 </nav>
+
+<div class="ink-appendix-head" id="text-appendix">
+  <p class="eyebrow">APPENDIX / TEXT FORENSICS</p>
+  <h2>附：文本鉴伪</h2>
+  <p>三次作业的主体是图像与人脸鉴伪；文本鉴伪作为额外部分保留，仍可贴一段中文，看 12 维文风特征、逻辑回归和证据链。</p>
+</div>
+<div class="ink-appendix">
 
 <section class="ink-section" id="bench">
   <header class="ink-sec-head">
-    <span class="ink-no">01</span>
+    <span class="ink-no">附1</span>
     <h2>工作台</h2>
     <p>贴一段中文，拿到分数、逐维证据和一枚内容指纹。分数只说明它离哪一类文风更近。</p>
   </header>
@@ -430,7 +488,7 @@ function similarity(a, b) {
 
 <section class="ink-section" id="blind">
   <header class="ink-sec-head">
-    <span class="ink-no">02</span>
+    <span class="ink-no">附2</span>
     <h2>盲测擂台</h2>
     <p>六段文字，三段人写、三段模型写。你先判，鉴伪台后判，最后一起揭晓。</p>
   </header>
@@ -450,7 +508,7 @@ function similarity(a, b) {
 
 <section class="ink-section" id="adversary">
   <header class="ink-sec-head">
-    <span class="ink-no">03</span>
+    <span class="ink-no">附3</span>
     <h2>对抗实验</h2>
     <p>不改事实，只改文风：加几句口语、拆几个长句、删掉路标词，看分数怎么掉。</p>
   </header>
@@ -487,7 +545,7 @@ function similarity(a, b) {
 
 <section class="ink-section" id="engine">
   <header class="ink-sec-head">
-    <span class="ink-no">04</span>
+    <span class="ink-no">附4</span>
     <h2>引擎剖面</h2>
     <p>没有预训练权重，也没有写死的分数。每次打开页面，它都用 24 段样本重新训练一遍。</p>
   </header>
@@ -528,7 +586,7 @@ function similarity(a, b) {
 
 <section class="ink-section" id="ledger">
   <header class="ink-sec-head">
-    <span class="ink-no">05</span>
+    <span class="ink-no">附5</span>
     <h2>证据链</h2>
     <p>每次取证写一条本机记录，后一条咬着前一条的哈希。改过任何一条，校验就会断。</p>
   </header>
@@ -554,7 +612,7 @@ function similarity(a, b) {
 
 <section class="ink-section" id="limits">
   <header class="ink-sec-head">
-    <span class="ink-no">06</span>
+    <span class="ink-no">附6</span>
     <h2>边界</h2>
     <p>这一节比前面所有分数都重要。</p>
   </header>
@@ -583,10 +641,11 @@ function similarity(a, b) {
     <a class="btn" href="../../posts/inkprint.html">读《把「像不像 AI 写的」拆成证据》<span aria-hidden="true">→</span></a>
   </div>
 </section>
+</div>
 
 <div class="ink-endnote">
-  <p><b>墨证 / INKPRINT</b> · 单页 · 原生 JS · Canvas · 无外部请求</p>
-  <p>文本不离开浏览器；判断留给人。</p>
+  <p><b>墨证 / INKPRINT</b> · 图像 / 人脸鉴伪 + 文本附录 · 单页 · 原生 JS · Canvas · 无外部请求</p>
+  <p>图像与识别实验在浏览器里现算；判断留给人。</p>
 </div>
 
 <script src="../../assets/js/forensic-data.js"></script>
